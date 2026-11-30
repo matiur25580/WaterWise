@@ -22,8 +22,11 @@ const permissions: Record<UtilityRole, string[]> = {
 export function requireOrganizationPermission(permission: string) {
   return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     try {
-      const organizationId = req.params.organizationId;
-      if (!req.actor || !Types.ObjectId.isValid(organizationId)) throw new ApiError(404, "ORGANIZATION_NOT_FOUND", "Organization not found");
+      const rawOrganizationId = req.params.organizationId;
+      const organizationId = Array.isArray(rawOrganizationId) ? rawOrganizationId[0] : rawOrganizationId;
+      if (!req.actor || typeof organizationId !== "string" || !Types.ObjectId.isValid(organizationId)) {
+        throw new ApiError(404, "ORGANIZATION_NOT_FOUND", "Organization not found");
+      }
       const membership = await Membership.findOne({
         organization: organizationId, user: req.actor.userId, status: "active"
       }).lean();
