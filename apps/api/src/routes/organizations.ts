@@ -74,9 +74,7 @@ organizationRouter.delete("/:organizationId/members/:membershipId", requireOrgan
     const membership = await Membership.findOne({ _id: membershipId, organization: req.organizationAccess!.organizationId, status: "active" });
     if (!membership) throw new ApiError(404, "MEMBERSHIP_NOT_FOUND", "Membership not found");
     if (membership.role === "owner") {
-      const owners = await Membership.countDocuments({ organization: membership.organization, role: "owner", status: "active" });
-      if (owners <= 1) throw new ApiError(409, "LAST_OWNER_REQUIRED", "The last active owner cannot be removed");
-      if (req.organizationAccess!.role !== "owner") throw new ApiError(403, "OWNER_MANAGEMENT_FORBIDDEN", "Only an owner can remove another owner");
+      throw new ApiError(409, "OWNER_TRANSFER_REQUIRED", "Owner memberships cannot be removed until an explicit owner-transfer workflow is available");
     }
     if (membership.role === "utility_administrator" && req.organizationAccess!.role !== "owner") {
       throw new ApiError(403, "ADMIN_MANAGEMENT_FORBIDDEN", "Only an owner can remove a utility administrator");
