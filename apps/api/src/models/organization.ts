@@ -12,5 +12,4 @@ const organizationSchema = new Schema<OrganizationDocument>({
   status: { type: String, enum: ["active", "suspended"], default: "active", required: true }
 }, { timestamps: true });
 
-organizationSchema.index({ slug: 1 }, { unique: true });
 export const Organization = mongoose.models.Organization as mongoose.Model<OrganizationDocument> || mongoose.model<OrganizationDocument>("Organization", organizationSchema);
