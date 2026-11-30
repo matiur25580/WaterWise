@@ -79,20 +79,32 @@ authRouter.post("/refresh", requireTrustedOrigin, async (req, res, next) => {
       throw new ApiError(401, "REFRESH_REUSE_DETECTED", "Session reuse detected; sign in again");
     }
     if (session.revokedAt || session.expiresAt <= new Date()) throw new ApiError(401, "SESSION_EXPIRED", "Refresh session has expired");
+    const user = await User.findOne({ _id: session.user, status: "active" });
+    if (!user) {
+      await RefreshSession.updateMany({ familyId: session.familyId, revokedAt: { $exists: false } }, { $set: { revokedAt: new Date() } });
+      clearRefreshCookie(res);
+      throw new ApiError(401, "ACCOUNT_INACTIVE", "Account is unavailable");
+    }
     const nextToken = createRefreshToken();
     const nextHash = hashToken(nextToken);
     const consumed = await RefreshSession.findOneAndUpdate(
       { _id: session._id, usedAt: { $exists: false }, revokedAt: { $exists: false } },
       { $set: { usedAt: new Date(), replacedByTokenHash: nextHash } }, { new: true }
     );
-    if (!consumed) throw new ApiError(401, "SESSION_INVALID", "Refresh session is no longer valid");
+    if (!consumed) {
+      const racedSession = await RefreshSession.findById(session._id);
+      if (racedSession?.usedAt) {
+        await RefreshSession.updateMany({ familyId: session.familyId, revokedAt: { $exists: false } }, { $set: { revokedAt: new Date() } });
+        clearRefreshCookie(res);
+        throw new ApiError(401, "REFRESH_REUSE_DETECTED", "Session reuse detected; sign in again");
+      }
+      throw new ApiError(401, "SESSION_INVALID", "Refresh session is no longer valid");
+    }
     await RefreshSession.create({
       user: session.user, familyId: session.familyId, tokenHash: nextHash,
       expiresAt: new Date(Date.now() + env.REFRESH_TOKEN_TTL_DAYS * 86400000),
       userAgent: req.get("user-agent")?.slice(0, 500), ipAddress: req.ip
     });
-    const user = await User.findOne({ _id: session.user, status: "active" });
-    if (!user) throw new ApiError(401, "ACCOUNT_INACTIVE", "Account is unavailable");
     setRefreshCookie(res, nextToken);
     res.json({ data: { accessToken: signAccessToken(user.id), tokenType: "Bearer", expiresIn: 900 } });
   } catch (error) { next(error); }
