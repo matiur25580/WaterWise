@@ -11,10 +11,12 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       PORT: 4000
       MONGODB_URI: mongodb://mongo:27017/waterwise
       CLIENT_ORIGIN: http://localhost:5173
+      JWT_SECRET: local-development-secret-change-this-32
+      COOKIE_SECURE: "false"
     ports:
       - "4000:4000"
     depends_on:
