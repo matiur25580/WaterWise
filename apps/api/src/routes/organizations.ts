@@ -66,8 +66,12 @@ organizationRouter.post("/:organizationId/members", requireOrganizationPermissio
 
 organizationRouter.delete("/:organizationId/members/:membershipId", requireOrganizationPermission("members:manage"), async (req, res, next) => {
   try {
-    if (!Types.ObjectId.isValid(req.params.membershipId)) throw new ApiError(404, "MEMBERSHIP_NOT_FOUND", "Membership not found");
-    const membership = await Membership.findOne({ _id: req.params.membershipId, organization: req.organizationAccess!.organizationId, status: "active" });
+    const rawMembershipId = req.params.membershipId;
+    const membershipId = Array.isArray(rawMembershipId) ? rawMembershipId[0] : rawMembershipId;
+    if (typeof membershipId !== "string" || !Types.ObjectId.isValid(membershipId)) {
+      throw new ApiError(404, "MEMBERSHIP_NOT_FOUND", "Membership not found");
+    }
+    const membership = await Membership.findOne({ _id: membershipId, organization: req.organizationAccess!.organizationId, status: "active" });
     if (!membership) throw new ApiError(404, "MEMBERSHIP_NOT_FOUND", "Membership not found");
     if (membership.role === "owner") {
       const owners = await Membership.countDocuments({ organization: membership.organization, role: "owner", status: "active" });
