@@ -15,10 +15,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - name: Report dependency advisories
-        run: |
-          npm audit --json > /tmp/npm-audit.json || true
-          node -e 'const report = require("/tmp/npm-audit.json"); console.log(JSON.stringify(report.vulnerabilities, null, 2));'
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
