@@ -40,16 +40,16 @@ describe("WaterWise identity and tenant integration", () => {
     expect(registration.body.data.user.passwordHash).toBeUndefined();
     const oldCookie = cookieFrom(registration);
 
-    const rotated = await request(app).post("/api/v1/auth/refresh")
-      .set("Origin", origin).set("Cookie", oldCookie);
-    expect(rotated.status).toBe(200);
-    expect(rotated.body.data.accessToken).toBeTruthy();
-    const newCookie = cookieFrom(rotated);
-
-    const replay = await request(app).post("/api/v1/auth/refresh")
-      .set("Origin", origin).set("Cookie", oldCookie);
-    expect(replay.status).toBe(401);
-    expect(replay.body.error.code).toBe("REFRESH_REUSE_DETECTED");
+    const attempts = await Promise.all([
+      request(app).post("/api/v1/auth/refresh").set("Origin", origin).set("Cookie", oldCookie),
+      request(app).post("/api/v1/auth/refresh").set("Origin", origin).set("Cookie", oldCookie)
+    ]);
+    const rotated = attempts.find(response => response.status === 200);
+    const replay = attempts.find(response => response.status === 401);
+    expect(rotated).toBeTruthy();
+    expect(rotated!.body.data.accessToken).toBeTruthy();
+    expect(replay?.body.error.code).toBe("REFRESH_REUSE_DETECTED");
+    const newCookie = cookieFrom(rotated!);
 
     const revokedReplacement = await request(app).post("/api/v1/auth/refresh")
       .set("Origin", origin).set("Cookie", newCookie);
