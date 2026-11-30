@@ -100,11 +100,17 @@ authRouter.post("/refresh", requireTrustedOrigin, async (req, res, next) => {
       }
       throw new ApiError(401, "SESSION_INVALID", "Refresh session is no longer valid");
     }
-    await RefreshSession.create({
+    const replacementSession = await RefreshSession.create({
       user: session.user, familyId: session.familyId, tokenHash: nextHash,
       expiresAt: new Date(Date.now() + env.REFRESH_TOKEN_TTL_DAYS * 86400000),
       userAgent: req.get("user-agent")?.slice(0, 500), ipAddress: req.ip
     });
+    const originalSession = await RefreshSession.findById(session._id).select("revokedAt");
+    if (originalSession?.revokedAt) {
+      await RefreshSession.updateOne({ _id: replacementSession._id }, { $set: { revokedAt: new Date() } });
+      clearRefreshCookie(res);
+      throw new ApiError(401, "REFRESH_REUSE_DETECTED", "Session reuse detected; sign in again");
+    }
     setRefreshCookie(res, nextToken);
     res.json({ data: { accessToken: signAccessToken(user.id), tokenType: "Bearer", expiresIn: 900 } });
   } catch (error) { next(error); }
