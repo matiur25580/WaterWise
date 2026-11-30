@@ -15,7 +15,7 @@ async function register(email: string, displayName: string) {
   return request(app).post("/api/v1/auth/register").set("Origin", origin).send({ email, displayName, password });
 }
 
-function cookieFrom(response: request.Response): string {
+function cookieFrom(response: { headers: { 'set-cookie'?: string[] } }): string {
   const header = response.headers["set-cookie"];
   if (!header || !header[0]) throw new Error("Expected refresh cookie");
   return header[0].split(";")[0];
