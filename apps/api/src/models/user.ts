@@ -14,5 +14,4 @@ const userSchema = new Schema<UserDocument>({
   status: { type: String, enum: ["active", "suspended"], default: "active", required: true }
 }, { timestamps: true });
 
-userSchema.index({ email: 1 }, { unique: true });
 export const User = mongoose.models.User as mongoose.Model<UserDocument> || mongoose.model<UserDocument>("User", userSchema);
