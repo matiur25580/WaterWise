@@ -20,4 +20,7 @@ if (!parsed.success) {
 if (parsed.data.NODE_ENV === "production" && parsed.data.JWT_SECRET === "local-development-secret-change-this-32") {
   throw new Error("JWT_SECRET must be configured with a unique production secret");
 }
+if (parsed.data.NODE_ENV === "production" && !parsed.data.COOKIE_SECURE) {
+  throw new Error("COOKIE_SECURE=true is required in production");
+}
 export const env = parsed.data;
