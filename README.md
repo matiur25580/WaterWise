@@ -2,29 +2,57 @@
 
 **Smart Water Utility & Infrastructure Operations Platform**
 
-WaterWise is intended for municipal water utilities, water districts, and infrastructure operators managing water assets, consumption, quality checks, leakage incidents, field maintenance, and customer service.
+WaterWise is a workspace foundation for municipal water utilities, water districts and infrastructure operators coordinating water assets, service zones, consumption, quality checks, leakage response and field maintenance.
 
-## Product modules
-- Tenant organizations, service zones, teams, and role-based access
-- Asset registry for plants, reservoirs, pumps, valves, meters, and pipelines
-- Meter/customer account registry and consumption readings
-- Leak reports, work orders, field inspections, and repair history
-- Water-quality sampling, test results, thresholds, and exception workflows
-- Billing-readiness records, conservation programs, dashboards, and audit history
+## Milestone 1 — Enterprise foundation
 
-## Engineering direction
-- React + TypeScript + Vite; Express + TypeScript; MongoDB/Mongoose
-- Tenant isolation, explicit permissions, validated asset and incident lifecycles
-- Time-stamped source readings with provenance; quality results retain method/context
-- Pagination, geospatial query design where appropriate, and integration tests
+This milestone establishes a TypeScript MERN monorepo with:
+- React + TypeScript + Vite web application and responsive utility-operations shell
+- Express + TypeScript API with versioned routes and consistent error responses
+- MongoDB/Mongoose connection configuration and Zod environment validation
+- Helmet, explicit CORS origin, bounded JSON request bodies and disabled Express fingerprint
+- Health endpoint, API tests, Dockerfiles and Docker Compose
+- GitHub Actions validation for typecheck, API tests and production builds
 
-## Milestone plan
-1. Monorepo foundation, CI, configuration, API conventions
-2. Identity, organizations, memberships, and RBAC
-3. Water infrastructure and service-zone registry
-4. Meter readings, consumption history, and anomaly/exception workflows
-5. Leak incidents, maintenance work orders, quality sampling, and field operations
-6. Utility dashboards, reporting, audit, and operational hardening
+## Repository layout
 
-## Boundaries
-No live SCADA/IoT ingestion, billing execution, water-safety certification, or predictive leak claims until validated integrations and domain review exist.
+```text
+apps/
+  api/   Express API, configuration, middleware and tests
+  web/   React/Vite application
+docs/    Product and milestone decisions
+```
+
+## Local development
+
+Requirements: Node.js 20.18+ and MongoDB 7+.
+
+```bash
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Web: http://localhost:5173  
+API: http://localhost:4000/api/v1  
+Health: http://localhost:4000/api/v1/health
+
+Or start the containerized stack:
+
+```bash
+docker compose up --build
+```
+
+## Validation
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+## Security and product boundaries
+
+This milestone does **not** implement authentication, organization membership, RBAC, tenant isolation, asset records, live sensor/SCADA ingestion, billing, water-quality certification or predictive leak detection. Do not expose this foundation as a production utility system. Milestone 2 is planned separately and must implement server-derived tenant context and least-privilege utility roles before tenant data is introduced.
+
+No live customer or operational data is included.
