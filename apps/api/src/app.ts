@@ -8,6 +8,7 @@ import { healthRouter } from "./routes/health.js";
 import { authRouter } from "./routes/auth.js";
 import { organizationRouter } from "./routes/organizations.js";
 import { infrastructureRouter } from "./routes/infrastructure.js";
+import { maintenanceRouter } from "./routes/maintenance.js";
 import { notFound } from "./middleware/not-found.js";
 import { errorHandler } from "./middleware/error-handler.js";
 
@@ -22,5 +23,6 @@ app.use("/api/v1/health", healthRouter);
 app.use("/api/v1/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }), authRouter);
 app.use("/api/v1/organizations", organizationRouter);
 app.use("/api/v1/organizations", infrastructureRouter);
+app.use("/api/v1/organizations", maintenanceRouter);
 app.use(notFound);
 app.use(errorHandler);

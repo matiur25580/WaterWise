@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import InfrastructureWorkspace from "./InfrastructureWorkspace.js";
+import MaintenanceWorkspace from "./MaintenanceWorkspace.js";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:4000/api/v1";
 type User = { id: string; email: string; displayName: string };
@@ -99,7 +100,7 @@ export default function App() {
         <p className="nav-label">WORKSPACE</p>
         <a className="nav-item active" href="#overview">Overview</a>
         <a className="nav-item active" href="#infrastructure">Infrastructure <small>Registry</small></a>
-        <a className="nav-item" href="#field-operations">Field operations <small>Planned</small></a>
+        <a className="nav-item" href="#field-operations">Field operations <small>Work orders</small></a>
         <a className="nav-item" href="#water-quality">Water quality <small>Planned</small></a>
         <div className="sidebar-foot"><span className="status-dot" /> Authenticated session</div>
       </aside>
@@ -129,6 +130,7 @@ export default function App() {
         </section>
         {selected && <div className="notice"><strong>{selected.organization.name}</strong><span>Active role: {selected.role.replaceAll("_", " ")} · Tenant context is resolved by the API from your verified membership.</span></div>}
         {selected && token && <InfrastructureWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
+        {selected && token && <MaintenanceWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
         <div className="metric-grid">
           <article className="metric"><p>Identity</p><strong>Verified</strong><span>{user.email}</span></article>
           <article className="metric"><p>Active memberships</p><strong>{memberships.length}</strong><span>Organization-scoped access</span></article>
@@ -140,7 +142,7 @@ export default function App() {
             <li className="complete"><span>01</span><div><strong>Enterprise foundation</strong><small>Application structure, API conventions and CI</small></div><em>Complete</em></li>
             <li className="complete"><span>02</span><div><strong>Identity & utility access</strong><small>Authentication, memberships and role permissions</small></div><em>Complete</em></li>
             <li className="complete"><span>03</span><div><strong>Infrastructure registry</strong><small>Utility assets, service zones and tenant-scoped inventory</small></div><em>In review</em></li>
-            <li><span>04</span><div><strong>Field maintenance & work orders</strong><small>Asset-linked maintenance requests, assignment and work history</small></div><em>Planned</em></li>
+            <li className="complete"><span>04</span><div><strong>Field maintenance & work orders</strong><small>Asset-linked maintenance requests, assignment and work history</small></div><em>In review</em></li>
           </ol>
         </section>
         <footer>WaterWise · Smart Water Utility & Infrastructure Operations</footer>
