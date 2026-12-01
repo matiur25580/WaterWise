@@ -9,14 +9,14 @@ declare global {
 }
 
 const permissions: Record<UtilityRole, string[]> = {
-  owner: ["organization:read", "members:read", "members:manage"],
-  utility_administrator: ["organization:read", "members:read", "members:manage"],
-  operations_manager: ["organization:read", "members:read"],
-  field_technician: ["organization:read"],
-  water_quality_officer: ["organization:read"],
-  customer_service_agent: ["organization:read"],
-  auditor: ["organization:read", "members:read"],
-  read_only_analyst: ["organization:read"]
+  owner: ["organization:read", "members:read", "members:manage", "assets:read", "assets:manage", "zones:read", "zones:manage"],
+  utility_administrator: ["organization:read", "members:read", "members:manage", "assets:read", "assets:manage", "zones:read", "zones:manage"],
+  operations_manager: ["organization:read", "members:read", "assets:read", "assets:manage", "zones:read", "zones:manage"],
+  field_technician: ["organization:read", "assets:read", "zones:read"],
+  water_quality_officer: ["organization:read", "assets:read", "zones:read"],
+  customer_service_agent: ["organization:read", "zones:read"],
+  auditor: ["organization:read", "members:read", "assets:read", "zones:read"],
+  read_only_analyst: ["organization:read", "assets:read", "zones:read"]
 };
 
 export function requireOrganizationPermission(permission: string) {
