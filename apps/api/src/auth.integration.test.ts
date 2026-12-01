@@ -9,6 +9,8 @@ import { Membership } from "./models/membership.js";
 import { RefreshSession } from "./models/refresh-session.js";
 import { ServiceZone } from "./models/service-zone.js";
 import { UtilityAsset } from "./models/utility-asset.js";
+import { WorkOrder } from "./models/work-order.js";
+import { WorkOrderEvent } from "./models/work-order-event.js";
 
 const origin = env.CLIENT_ORIGIN;
 const password = "WaterUtilityPass123";
@@ -28,7 +30,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
-  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes()]);
+  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes(), WorkOrder.syncIndexes(), WorkOrderEvent.syncIndexes()]);
 });
 afterAll(async () => {
   await mongoose.disconnect();
@@ -155,6 +157,63 @@ describe("WaterWise identity and tenant integration", () => {
     expect((await request(app).post(path + "/assets").set("Authorization", `Bearer ${token}`).send({ assetTag: "METER-1", name: "Main meter", category: "meter" })).status).toBe(201);
     const duplicateAsset = await request(app).post(path + "/assets").set("Authorization", `Bearer ${token}`).send({ assetTag: "meter-1", name: "Duplicate meter", category: "meter" });
     expect(duplicateAsset.status).toBe(409);
+  });
+
+
+  it("creates, assigns and completes asset work orders with append-only history and technician scope", async () => {
+    const owner = await register("maintenance-owner@water.example", "Maintenance Owner");
+    const technician = await register("maintenance-tech@water.example", "Maintenance Technician");
+    const outsider = await register("maintenance-outsider@water.example", "Outside Technician");
+    const ownerToken = owner.body.data.accessToken as string;
+    const techToken = technician.body.data.accessToken as string;
+    const outsiderToken = outsider.body.data.accessToken as string;
+    const org = await request(app).post("/api/v1/organizations").set("Authorization", `Bearer ${ownerToken}`).send({ name: "Maintenance Utility" });
+    const organizationId = org.body.data.organization.id as string;
+    const asset = await request(app).post(`/api/v1/organizations/${organizationId}/assets`).set("Authorization", `Bearer ${ownerToken}`).send({ assetTag: "PUMP-M4", name: "Main pumping station", category: "pump", criticality: "high" });
+    expect(asset.status).toBe(201);
+    const added = await request(app).post(`/api/v1/organizations/${organizationId}/members`).set("Authorization", `Bearer ${ownerToken}`).send({ email: "maintenance-tech@water.example", role: "field_technician" });
+    expect(added.status).toBe(201);
+    const path = `/api/v1/organizations/${organizationId}/work-orders`;
+    const created = await request(app).post(path).set("Authorization", `Bearer ${ownerToken}`).send({ workOrderNumber: "WO-2026-001", assetId: asset.body.data.asset._id, title: "Inspect pump vibration", description: "Investigate abnormal vibration reported by the operations team.", type: "inspection", priority: "high" });
+    expect(created.status).toBe(201);
+    const outsiderList = await request(app).get(path).set("Authorization", `Bearer ${outsiderToken}`);
+    expect(outsiderList.status).toBe(404);
+    const techBeforeAssignment = await request(app).get(path).set("Authorization", `Bearer ${techToken}`);
+    expect(techBeforeAssignment.status).toBe(200);
+    expect(techBeforeAssignment.body.data.items).toHaveLength(0);
+    const assigned = await request(app).post(path + `/${created.body.data.workOrder._id}/assign`).set("Authorization", `Bearer ${ownerToken}`).send({ membershipId: added.body.data.id });
+    expect(assigned.status).toBe(200);
+    expect(assigned.body.data.workOrder.status).toBe("assigned");
+    const techList = await request(app).get(path).set("Authorization", `Bearer ${techToken}`);
+    expect(techList.body.data.items).toHaveLength(1);
+    const started = await request(app).post(path + `/${created.body.data.workOrder._id}/transition`).set("Authorization", `Bearer ${techToken}`).send({ status: "in_progress" });
+    expect(started.status).toBe(200);
+    const incomplete = await request(app).post(path + `/${created.body.data.workOrder._id}/transition`).set("Authorization", `Bearer ${techToken}`).send({ status: "completed" });
+    expect(incomplete.status).toBe(400);
+    const completed = await request(app).post(path + `/${created.body.data.workOrder._id}/transition`).set("Authorization", `Bearer ${techToken}`).send({ status: "completed", completionSummary: "Vibration checked; coupling tightened and follow-up reading recorded." });
+    expect(completed.status).toBe(200);
+    expect(completed.body.data.workOrder.status).toBe("completed");
+    const detail = await request(app).get(path + `/${created.body.data.workOrder._id}`).set("Authorization", `Bearer ${techToken}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.data.events.map((event: { eventType: string }) => event.eventType)).toEqual(["created", "assigned", "status_changed", "completed"]);
+    const unauthorizedDetail = await request(app).get(path + `/${created.body.data.workOrder._id}`).set("Authorization", `Bearer ${outsiderToken}`);
+    expect(unauthorizedDetail.status).toBe(404);
+  });
+
+  it("rejects invalid work-order status transitions and duplicate utility work-order numbers", async () => {
+    const owner = await register("maintenance-rules@water.example", "Maintenance Rules Owner");
+    const token = owner.body.data.accessToken as string;
+    const org = await request(app).post("/api/v1/organizations").set("Authorization", `Bearer ${token}`).send({ name: "Work Order Rules Utility" });
+    const organizationId = org.body.data.organization.id as string;
+    const asset = await request(app).post(`/api/v1/organizations/${organizationId}/assets`).set("Authorization", `Bearer ${token}`).send({ assetTag: "VALVE-M4", name: "District isolation valve", category: "valve" });
+    const path = `/api/v1/organizations/${organizationId}/work-orders`;
+    const payload = { workOrderNumber: "WO-RULE-1", assetId: asset.body.data.asset._id, title: "Check valve condition", description: "Inspect the isolation valve for leakage and safe operation.", type: "corrective" };
+    const created = await request(app).post(path).set("Authorization", `Bearer ${token}`).send(payload);
+    expect(created.status).toBe(201);
+    const duplicate = await request(app).post(path).set("Authorization", `Bearer ${token}`).send(payload);
+    expect(duplicate.status).toBe(409);
+    const invalidTransition = await request(app).post(path + `/${created.body.data.workOrder._id}/transition`).set("Authorization", `Bearer ${token}`).send({ status: "completed", completionSummary: "Not allowed before assignment and work starts." });
+    expect(invalidTransition.status).toBe(409);
   });
 
 });
