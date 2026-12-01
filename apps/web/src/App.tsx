@@ -98,7 +98,7 @@ export default function App() {
         <div className="brand"><span className="brand-mark">W</span><span>WaterWise</span></div>
         <p className="nav-label">WORKSPACE</p>
         <a className="nav-item active" href="#overview">Overview</a>
-        <a className="nav-item" href="#infrastructure">Infrastructure <small>Next milestone</small></a>
+        <a className="nav-item active" href="#infrastructure">Infrastructure <small>Registry</small></a>
         <a className="nav-item" href="#field-operations">Field operations <small>Planned</small></a>
         <a className="nav-item" href="#water-quality">Water quality <small>Planned</small></a>
         <div className="sidebar-foot"><span className="status-dot" /> Authenticated session</div>
@@ -138,8 +138,9 @@ export default function App() {
           <div><p className="eyebrow">PLATFORM ROADMAP</p><h2>Build the operational backbone</h2><p className="panel-copy">Identity and tenant access are now available. Operational records will be introduced in later milestones.</p></div>
           <ol className="roadmap">
             <li className="complete"><span>01</span><div><strong>Enterprise foundation</strong><small>Application structure, API conventions and CI</small></div><em>Complete</em></li>
-            <li className="complete"><span>02</span><div><strong>Identity & utility access</strong><small>Authentication, memberships and role permissions</small></div><em>In review</em></li>
-            <li><span>03</span><div><strong>Infrastructure registry</strong><small>Assets, service zones and operational ownership</small></div><em>Next</em></li>
+            <li className="complete"><span>02</span><div><strong>Identity & utility access</strong><small>Authentication, memberships and role permissions</small></div><em>Complete</em></li>
+            <li className="complete"><span>03</span><div><strong>Infrastructure registry</strong><small>Utility assets, service zones and tenant-scoped inventory</small></div><em>In review</em></li>
+            <li><span>04</span><div><strong>Field maintenance & work orders</strong><small>Asset-linked maintenance requests, assignment and work history</small></div><em>Planned</em></li>
           </ol>
         </section>
         <footer>WaterWise · Smart Water Utility & Infrastructure Operations</footer>
