@@ -7,6 +7,8 @@ import { User } from "./models/user.js";
 import { Organization } from "./models/organization.js";
 import { Membership } from "./models/membership.js";
 import { RefreshSession } from "./models/refresh-session.js";
+import { ServiceZone } from "./models/service-zone.js";
+import { UtilityAsset } from "./models/utility-asset.js";
 
 const origin = env.CLIENT_ORIGIN;
 const password = "WaterUtilityPass123";
@@ -26,7 +28,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
-  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes()]);
+  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes()]);
 });
 afterAll(async () => {
   await mongoose.disconnect();
@@ -112,4 +114,47 @@ describe("WaterWise identity and tenant integration", () => {
     expect(duplicate.status).toBe(409);
     expect(duplicate.body.error.code).toBe("EMAIL_EXISTS");
   });
+
+  it("isolates utility assets and service zones by tenant and enforces read-only technician access", async () => {
+    const owner = await register("registry-owner@water.example", "Registry Owner");
+    const outsider = await register("registry-outsider@water.example", "Registry Outsider");
+    const technician = await register("registry-tech@water.example", "Registry Technician");
+    const ownerToken = owner.body.data.accessToken as string;
+    const outsiderToken = outsider.body.data.accessToken as string;
+    const technicianToken = technician.body.data.accessToken as string;
+    const created = await request(app).post("/api/v1/organizations").set("Authorization", `Bearer ${ownerToken}`).send({ name: "Harbor Water Utility" });
+    expect(created.status).toBe(201);
+    const organizationId = created.body.data.organization.id as string;
+    const zone = await request(app).post(`/api/v1/organizations/${organizationId}/service-zones`).set("Authorization", `Bearer ${ownerToken}`).send({ code: "NORTH-01", name: "Northern Service Zone", areaName: "North District" });
+    expect(zone.status).toBe(201);
+    const asset = await request(app).post(`/api/v1/organizations/${organizationId}/assets`).set("Authorization", `Bearer ${ownerToken}`).send({ assetTag: "PUMP-1001", name: "North intake pump", category: "pump", criticality: "high", serviceZoneId: zone.body.data.zone._id, longitude: 88.36, latitude: 22.57 });
+    expect(asset.status).toBe(201);
+    expect(asset.body.data.asset.organization.toString()).toBe(organizationId);
+    const crossTenant = await request(app).get(`/api/v1/organizations/${organizationId}/assets`).set("Authorization", `Bearer ${outsiderToken}`);
+    expect(crossTenant.status).toBe(404);
+    const invalidZone = await request(app).post(`/api/v1/organizations/${organizationId}/assets`).set("Authorization", `Bearer ${ownerToken}`).send({ assetTag: "PUMP-1002", name: "Foreign zone pump", category: "pump", serviceZoneId: new mongoose.Types.ObjectId().toString() });
+    expect(invalidZone.status).toBe(400);
+    const added = await request(app).post(`/api/v1/organizations/${organizationId}/members`).set("Authorization", `Bearer ${ownerToken}`).send({ email: "registry-tech@water.example", role: "field_technician" });
+    expect(added.status).toBe(201);
+    const technicianRead = await request(app).get(`/api/v1/organizations/${organizationId}/assets`).set("Authorization", `Bearer ${technicianToken}`);
+    expect(technicianRead.status).toBe(200);
+    expect(technicianRead.body.data.items).toHaveLength(1);
+    const technicianWrite = await request(app).post(`/api/v1/organizations/${organizationId}/assets`).set("Authorization", `Bearer ${technicianToken}`).send({ assetTag: "PUMP-1003", name: "Unauthorized pump", category: "pump" });
+    expect(technicianWrite.status).toBe(403);
+  });
+
+  it("enforces unique asset tags and service-zone codes within a utility", async () => {
+    const owner = await register("registry-unique@water.example", "Registry Owner");
+    const token = owner.body.data.accessToken as string;
+    const created = await request(app).post("/api/v1/organizations").set("Authorization", `Bearer ${token}`).send({ name: "Unique Water Utility" });
+    const organizationId = created.body.data.organization.id as string;
+    const path = `/api/v1/organizations/${organizationId}`;
+    expect((await request(app).post(path + "/service-zones").set("Authorization", `Bearer ${token}`).send({ code: "ZONE-A", name: "Zone A" })).status).toBe(201);
+    const duplicateZone = await request(app).post(path + "/service-zones").set("Authorization", `Bearer ${token}`).send({ code: "zone-a", name: "Duplicate Zone" });
+    expect(duplicateZone.status).toBe(409);
+    expect((await request(app).post(path + "/assets").set("Authorization", `Bearer ${token}`).send({ assetTag: "METER-1", name: "Main meter", category: "meter" })).status).toBe(201);
+    const duplicateAsset = await request(app).post(path + "/assets").set("Authorization", `Bearer ${token}`).send({ assetTag: "meter-1", name: "Duplicate meter", category: "meter" });
+    expect(duplicateAsset.status).toBe(409);
+  });
+
 });
