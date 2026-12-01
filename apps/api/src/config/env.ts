@@ -5,11 +5,22 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
   MONGODB_URI: z.string().min(1).default("mongodb://127.0.0.1:27017/waterwise"),
-  CLIENT_ORIGIN: z.string().url().default("http://localhost:5173")
+  CLIENT_ORIGIN: z.string().url().default("http://localhost:5173"),
+  JWT_SECRET: z.string().min(32).default("local-development-secret-change-this-32"),
+  JWT_ISSUER: z.string().min(1).default("waterwise-api"),
+  JWT_AUDIENCE: z.string().min(1).default("waterwise-web"),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+  COOKIE_SECURE: z.enum(["true", "false"]).default("false").transform(value => value === "true")
 });
 
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
-  throw new Error(`Invalid environment configuration: ${parsed.error.issues.map((issue) => issue.path.join(".")).join(", ")}`);
+  throw new Error(`Invalid environment configuration: ${parsed.error.issues.map(issue => issue.path.join(".")).join(", ")}`);
+}
+if (parsed.data.NODE_ENV === "production" && parsed.data.JWT_SECRET === "local-development-secret-change-this-32") {
+  throw new Error("JWT_SECRET must be configured with a unique production secret");
+}
+if (parsed.data.NODE_ENV === "production" && !parsed.data.COOKIE_SECURE) {
+  throw new Error("COOKIE_SECURE=true is required in production");
 }
 export const env = parsed.data;
