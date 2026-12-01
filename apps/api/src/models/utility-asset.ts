@@ -12,7 +12,7 @@ export interface UtilityAssetDocument extends mongoose.Document {
   description?: string;
   serialNumber?: string;
   manufacturer?: string;
-  model?: string;
+  modelName?: string;
   installedAt?: Date;
   criticality: typeof assetCriticalities[number];
   status: typeof assetStatuses[number];
@@ -29,7 +29,7 @@ const assetSchema = new Schema<UtilityAssetDocument>({
   description: { type: String, trim: true, maxlength: 3000 },
   serialNumber: { type: String, trim: true, maxlength: 120 },
   manufacturer: { type: String, trim: true, maxlength: 120 },
-  model: { type: String, trim: true, maxlength: 120 },
+  modelName: { type: String, trim: true, maxlength: 120 },
   installedAt: { type: Date },
   criticality: { type: String, enum: assetCriticalities, default: "medium", required: true },
   status: { type: String, enum: assetStatuses, default: "active", required: true },
