@@ -65,3 +65,16 @@ This milestone does not include email invitation delivery, SSO, MFA, owner trans
 - Responsive workspace for creating service zones, registering assets and filtering inventory.
 
 See [Milestone 3 infrastructure registry documentation](docs/milestone-3-infrastructure-registry.md). This milestone does not include live sensor ingestion, SCADA integration, work orders, water-quality sampling or predictive leak detection.
+
+## Milestone 4 — Field maintenance & work orders
+
+- Create asset-linked corrective, preventive, inspection and emergency work orders.
+- Capture priority, due/scheduled timestamps, requester, assignee and completion summary.
+- Assign work only to active field-technician memberships in the same utility.
+- Enforce explicit lifecycle transitions: open → assigned → in progress → on hold / completed, with permitted cancellation paths.
+- Require a completion summary before completion.
+- Maintain append-only work-order event records for creation, assignment, status changes, comments and completion.
+- Field technicians can list, view and update only work orders assigned to their active membership; utility managers retain operational oversight.
+- Add a responsive work-order workspace with creation, assignment, status actions and history.
+
+See [Milestone 4 maintenance work orders documentation](docs/milestone-4-maintenance-work-orders.md). This milestone does not include predictive maintenance, external dispatch integrations, parts procurement, contractor portals, mobile offline sync or sensor-triggered work-order creation.
