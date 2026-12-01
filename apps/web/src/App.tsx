@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import InfrastructureWorkspace from "./InfrastructureWorkspace.js";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:4000/api/v1";
 type User = { id: string; email: string; displayName: string };
@@ -127,6 +128,7 @@ export default function App() {
           </div>
         </section>
         {selected && <div className="notice"><strong>{selected.organization.name}</strong><span>Active role: {selected.role.replaceAll("_", " ")} · Tenant context is resolved by the API from your verified membership.</span></div>}
+        {selected && token && <InfrastructureWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
         <div className="metric-grid">
           <article className="metric"><p>Identity</p><strong>Verified</strong><span>{user.email}</span></article>
           <article className="metric"><p>Active memberships</p><strong>{memberships.length}</strong><span>Organization-scoped access</span></article>
