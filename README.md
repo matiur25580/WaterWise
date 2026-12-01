@@ -53,3 +53,15 @@ Set a unique high-entropy `JWT_SECRET` in every environment. Production startup 
 ## Scope boundaries
 
 This milestone does not include email invitation delivery, SSO, MFA, owner transfer, utility asset records, service-zone assignments, live SCADA/IoT ingestion, billing execution, water-quality certification or predictive leak detection. Member addition is limited to already registered active accounts. Domain data and field-zone scoping arrive in later milestones. No live customer or operational data is included.
+
+## Milestone 3 — Infrastructure & service-zone registry
+
+- Tenant-scoped service zones with organization-unique codes and active/inactive state.
+- Utility asset registry for pumps, pipes, valves, reservoirs, treatment plants, meters, sensors, hydrants and other infrastructure.
+- Asset records include human-readable tags, category, manufacturer/model/serial metadata, installation date, criticality, operational status, owning team, optional service-zone assignment and validated GeoJSON point coordinates.
+- Paginated asset search/filter APIs and tenant-safe asset detail/update endpoints.
+- Role permissions: owners, utility administrators and operations managers manage registry records; field technicians, water-quality officers, auditors and read-only analysts have read access; customer-service agents can read service zones only.
+- Cross-tenant zone assignment is rejected. Asset tags and zone codes are unique within each utility.
+- Responsive workspace for creating service zones, registering assets and filtering inventory.
+
+See [Milestone 3 infrastructure registry documentation](docs/milestone-3-infrastructure-registry.md). This milestone does not include live sensor ingestion, SCADA integration, work orders, water-quality sampling or predictive leak detection.
