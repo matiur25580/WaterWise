@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import InfrastructureWorkspace from "./InfrastructureWorkspace.js";
 import MaintenanceWorkspace from "./MaintenanceWorkspace.js";
 import WaterIntelligenceWorkspace from "./WaterIntelligenceWorkspace.js";
+import LeakAndLossWorkspace from "./LeakAndLossWorkspace.js";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:4000/api/v1";
 type User = { id: string; email: string; displayName: string };
@@ -133,6 +134,7 @@ export default function App() {
         {selected && token && <InfrastructureWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
         {selected && token && <MaintenanceWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
         {selected && token && selected.role !== "customer_service_agent" && <WaterIntelligenceWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
+        {selected && token && <LeakAndLossWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
         <div className="metric-grid">
           <article className="metric"><p>Identity</p><strong>Verified</strong><span>{user.email}</span></article>
           <article className="metric"><p>Active memberships</p><strong>{memberships.length}</strong><span>Organization-scoped access</span></article>
@@ -147,6 +149,8 @@ export default function App() {
             <li className="complete"><span>04</span><div><strong>Field maintenance & work orders</strong><small>Asset-linked maintenance requests, assignment and work history</small></div><em>In review</em></li>
             <li className="complete"><span>05</span><div><strong>Water quality sampling</strong><small>Sample collection, lab results and reference-band assessment</small></div><em>Complete</em></li>
             <li className="complete"><span>06</span><div><strong>Meter reading intelligence</strong><small>Cumulative readings, interval consumption and utility summaries</small></div><em>Complete</em></li>
+            <li className="complete"><span>07</span><div><strong>Leak incident & response management</strong><small>Incident triage, technician assignment, repair work orders and response metrics</small></div><em>Implemented</em></li>
+            <li className="complete"><span>08</span><div><strong>Water loss & NRW intelligence</strong><small>Meter-based water balance, non-revenue water snapshots and coverage-aware reporting</small></div><em>Implemented</em></li>
           </ol>
         </section>
         <footer>WaterWise · Smart Water Utility & Infrastructure Operations</footer>
