@@ -99,3 +99,24 @@ See [Milestone 5 water quality sampling documentation](docs/milestone-5-water-qu
 See [Milestone 6 meter reading intelligence documentation](docs/milestone-6-meter-reading-intelligence.md).
 
 Neither milestone claims live laboratory, AMI/IoT/SCADA integrations, billing, leak prediction, public-health alerts or regulatory certification. Manual data entry and operational review remain required.
+
+
+## Milestone 7 — Leak incident management & response
+
+- Tenant-scoped incident intake linked to active utility assets and registered service zones.
+- Severity/type/source classification, triage lifecycle, field-technician assignment and append-only actor-attributed event history.
+- Manager-created maintenance work orders linked to leak incidents; assigned technician is carried into the work order.
+- Resolution summaries, estimated versus verified water loss, false-alarm reasons and response-time intelligence by zone/severity.
+- Field technicians can progress only incidents assigned to their active utility membership.
+
+See [Milestones 7–8 documentation](docs/milestones/milestone-7-8-leak-response-water-loss.md).
+
+## Milestone 8 — Water loss & Non-Revenue Water intelligence
+
+- Utility managers select distinct system-input and authorized-consumption meter groups.
+- The API derives volumes from stored interval meter-reading deltas; clients cannot submit fabricated volume totals.
+- Calculate and persist NRW volume and percentage with period, source meter provenance, reading counts and actor attribution.
+- Validate meter tenancy/category/status, meter coverage, reporting windows, input/consumption consistency and unique report periods.
+- Dashboard summarizes saved water-balance reports and verified incident-loss records.
+
+NRW remains a coverage-dependent operational estimate. The platform does not claim regulatory water-audit compliance, customer billing, hydraulic modelling, live SCADA/IoT ingestion or predictive leak detection.
