@@ -10,10 +10,10 @@ export default function WaterIntelligenceWorkspace({token,organizationId,role}:{
  const [sampleNo,setSampleNo]=useState(""),[sampleAsset,setSampleAsset]=useState(""),[source,setSource]=useState("treated_water"),[point,setPoint]=useState(""),[sampledAt,setSampledAt]=useState("");
  const [selectedSample,setSelectedSample]=useState(""),[ph,setPh]=useState(""),[turbidity,setTurbidity]=useState(""),[chlorine,setChlorine]=useState(""),[ecoli,setEcoli]=useState("");
  const [meterId,setMeterId]=useState(""),[readAt,setReadAt]=useState(""),[readingValue,setReadingValue]=useState(""),[note,setNote]=useState("");
- const base="/organizations/"+organizationId,canQuality=["owner","utility_administrator","operations_manager","water_quality_officer"].includes(role),canReadMeters=["owner","utility_administrator","operations_manager","field_technician"].includes(role);
+ const base="/organizations/"+organizationId,canQuality=["owner","utility_administrator","operations_manager","water_quality_officer"].includes(role),canReadQuality=["owner","utility_administrator","operations_manager","water_quality_officer","auditor","read_only_analyst"].includes(role),canReadMeters=["owner","utility_administrator","operations_manager","field_technician"].includes(role);
  useEffect(()=>{let live=true;Promise.all([
  call<{items:Asset[]}>(base+"/assets?limit=100",token),
- call<{items:Sample[]}>(base+"/water-quality/samples?limit=100",token),
+ canReadQuality?call<{items:Sample[]}>(base+"/water-quality/samples?limit=100",token):Promise.resolve({items:[]}),
  call<{items:Reading[]}>(base+"/meter-readings?limit=100",token),
  call<{meters:number;totalConsumptionM3:number}>(base+"/meter-readings/summary",token)
  ]).then(([a,s,r,sum])=>{if(live){setAssets(a.items);setSamples(s.items);setReadings(r.items);setSummary(sum);}}).catch(e=>{if(live)setError(e instanceof Error?e.message:"Unable to load water operations");});return()=>{live=false;};},[base,token,refresh]);
