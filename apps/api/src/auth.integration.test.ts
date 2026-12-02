@@ -15,6 +15,8 @@ import { MeterReading } from "./models/meter-reading.js";
 import { WaterBalanceReport } from "./models/water-balance-report.js";
 import { LeakIncident } from "./models/leak-incident.js";
 import { LeakIncidentEvent } from "./models/leak-incident-event.js";
+import { ServiceInterruption } from "./models/service-interruption.js";
+import { ServiceInterruptionEvent } from "./models/service-interruption-event.js";
 
 const origin = env.CLIENT_ORIGIN;
 const password = "WaterUtilityPass123";
@@ -34,7 +36,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
-  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes(), WorkOrder.syncIndexes(), WorkOrderEvent.syncIndexes(), MeterReading.syncIndexes(), WaterBalanceReport.syncIndexes(), LeakIncident.syncIndexes(), LeakIncidentEvent.syncIndexes()]);
+  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes(), WorkOrder.syncIndexes(), WorkOrderEvent.syncIndexes(), MeterReading.syncIndexes(), WaterBalanceReport.syncIndexes(), LeakIncident.syncIndexes(), LeakIncidentEvent.syncIndexes(), ServiceInterruption.syncIndexes(), ServiceInterruptionEvent.syncIndexes()]);
 });
 afterAll(async () => {
   await mongoose.disconnect();
@@ -289,6 +291,54 @@ describe("WaterWise identity and tenant integration", () => {
     expect(summary.body.data.incidents.total).toBe(1);
     expect((await request(app).get(base + "/water-balance/reports").set("Authorization", `Bearer ${outsiderToken}`)).status).toBe(404);
     expect((await request(app).get(base + "/leak-incidents").set("Authorization", `Bearer ${outsiderToken}`)).status).toBe(404);
+  });
+
+  it("records planned service interruptions, prevents overlapping zone schedules and audits restoration", async () => {
+    const owner = await register("m9-outage-owner@water.example", "Service Interruption Owner");
+    const outsider = await register("m9-outage-outsider@water.example", "Other Utility User");
+    expect(owner.status).toBe(201);
+    expect(outsider.status).toBe(201);
+    const ownerToken = owner.body.data.accessToken as string;
+    const outsiderToken = outsider.body.data.accessToken as string;
+    const ownerOrg = await request(app).post("/api/v1/organizations").set("Authorization", `Bearer ${ownerToken}`).send({ name: "M9 North Utility" });
+    const outsiderOrg = await request(app).post("/api/v1/organizations").set("Authorization", `Bearer ${outsiderToken}`).send({ name: "M9 South Utility" });
+    expect(ownerOrg.status).toBe(201);
+    expect(outsiderOrg.status).toBe(201);
+    const organizationId = ownerOrg.body.data.organization.id as string;
+    const outsiderOrganizationId = outsiderOrg.body.data.organization.id as string;
+    const ownerBase = `/api/v1/organizations/${organizationId}`;
+    const outsiderBase = `/api/v1/organizations/${outsiderOrganizationId}`;
+    const ownerHeaders = { Authorization: `Bearer ${ownerToken}` };
+    const outsiderHeaders = { Authorization: `Bearer ${outsiderToken}` };
+    const zone = await request(app).post(ownerBase + "/service-zones").set(ownerHeaders).send({ code: "M9-NORTH", name: "North Distribution Zone", areaName: "North District" });
+    const foreignZone = await request(app).post(outsiderBase + "/service-zones").set(outsiderHeaders).send({ code: "M9-SOUTH", name: "South Distribution Zone" });
+    expect(zone.status).toBe(201);
+    expect(foreignZone.status).toBe(201);
+    const payload = { reference: "OUTAGE-2027-001", title: "North district main replacement", description: "Planned replacement of the north district trunk valve and isolation equipment.", type: "planned", severity: "high", zoneIds: [zone.body.data.zone._id], plannedStartAt: "2027-03-10T01:00:00.000Z", expectedRestoreAt: "2027-03-10T06:00:00.000Z", estimatedAffectedConnections: 2400 };
+    const created = await request(app).post(ownerBase + "/service-interruptions").set(ownerHeaders).send(payload);
+    expect(created.status).toBe(201);
+    const interruptionId = String(created.body.data.item._id);
+    const overlapping = await request(app).post(ownerBase + "/service-interruptions").set(ownerHeaders).send({ ...payload, reference: "OUTAGE-2027-002", plannedStartAt: "2027-03-10T04:00:00.000Z", expectedRestoreAt: "2027-03-10T08:00:00.000Z" });
+    expect(overlapping.status).toBe(409);
+    expect(overlapping.body.error.code).toBe("SERVICE_INTERRUPTION_OVERLAP");
+    const foreignZoneAttempt = await request(app).post(ownerBase + "/service-interruptions").set(ownerHeaders).send({ ...payload, reference: "OUTAGE-2027-003", zoneIds: [foreignZone.body.data.zone._id] });
+    expect(foreignZoneAttempt.status).toBe(404);
+    const list = await request(app).get(ownerBase + "/service-interruptions?status=planned").set(ownerHeaders);
+    expect(list.status).toBe(200);
+    expect(list.body.data.items).toHaveLength(1);
+    const activated = await request(app).patch(ownerBase + `/service-interruptions/${interruptionId}/status`).set(ownerHeaders).send({ status: "active", note: "Field crew confirmed valve isolation and work commencement." });
+    expect(activated.status).toBe(200);
+    expect(activated.body.data.item.status).toBe("active");
+    const restored = await request(app).patch(ownerBase + `/service-interruptions/${interruptionId}/status`).set(ownerHeaders).send({ status: "restored", note: "Pressure checks passed and supply was restored to the affected zone." });
+    expect(restored.status).toBe(200);
+    expect(restored.body.data.item.status).toBe("restored");
+    const history = await request(app).get(ownerBase + `/service-interruptions/${interruptionId}/events`).set(ownerHeaders);
+    expect(history.status).toBe(200);
+    expect(history.body.data.items.map((event: { action: string }) => event.action)).toEqual(["planned", "activated", "restored"]);
+    expect(await ServiceInterruptionEvent.countDocuments({ interruption: interruptionId })).toBe(3);
+    await expect(ServiceInterruptionEvent.updateOne({ interruption: interruptionId }, { $set: { note: "tampered" } })).rejects.toThrow("Service interruption events are append-only");
+    expect((await request(app).get(ownerBase + "/service-interruptions").set(outsiderHeaders)).status).toBe(404);
+    expect((await request(app).get(ownerBase + "/service-interruptions/" + interruptionId + "/events").set(outsiderHeaders)).status).toBe(404);
   });
 
 });
