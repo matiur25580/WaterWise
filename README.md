@@ -120,3 +120,13 @@ See [Milestones 7–8 documentation](docs/milestones/milestone-7-8-leak-response
 - Dashboard summarizes saved water-balance reports and verified incident-loss records.
 
 NRW remains a coverage-dependent operational estimate. The platform does not claim regulatory water-audit compliance, customer billing, hydraulic modelling, live SCADA/IoT ingestion or predictive leak detection.
+
+
+## Milestone 9 — Service interruption & restoration management
+
+- Tenant-scoped planned and emergency interruption register linked to active service zones.
+- Overlap prevention for planned interruptions, expected restoration windows and estimated affected-connection counts.
+- Controlled planned → active → restored / cancelled lifecycle with append-only actor-attributed history.
+- Responsive service-continuity workspace for utility managers and read-only operational roles.
+
+See [Milestone 9 documentation](docs/milestone-9-service-interruption-management.md). This is an operational register only: it does not send customer notifications, control valves, ingest live SCADA/AMI/IoT data or confirm hydraulic restoration automatically.
