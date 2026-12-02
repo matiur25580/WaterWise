@@ -30,3 +30,10 @@ Due-soon is defined as due within the next 30 days. Overdue counts include open,
 
 ## Boundaries
 This milestone does not add automated reminders, external communications, automatic technician dispatch, telemetry ingestion, physical leakage attribution, regulatory certification, billing changes or a claim of measured water savings.
+
+
+## Delivery validation
+- Status: complete and merged to `main` via [PR #11](https://github.com/matiur25580/WaterWise/pull/11)
+- Exact-head CI: [run #46933746823](https://github.com/matiur25580/WaterWise/actions/runs/46933746823) — passed
+- Post-merge main CI: [run #46933852131](https://github.com/matiur25580/WaterWise/actions/runs/46933852131) — passed
+- Merge commit: `976ed1bce7791599fdb5c095acc1e62865b35936`
