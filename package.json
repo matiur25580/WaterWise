@@ -2,7 +2,10 @@
   "name": "waterwise",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["apps/api", "apps/web"],
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
   "scripts": {
     "dev": "concurrently \"npm run dev -w @waterwise/api\" \"npm run dev -w @waterwise/web\"",
     "build": "npm run build --workspaces --if-present",
@@ -10,6 +13,14 @@
     "test": "npm run test -w @waterwise/api",
     "lint": "npm run lint --workspaces --if-present"
   },
-  "devDependencies": { "concurrently": "^9.1.2", "typescript": "^5.7.3" },
-  "engines": { "node": ">=20.18.0" }
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.18.0"
+  },
+  "overrides": {
+    "@babel/helper-globals": "7.29.7"
+  }
 }
