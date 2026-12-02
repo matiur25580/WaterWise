@@ -12,7 +12,7 @@ export default function LeakAndLossWorkspace({token,organizationId,role}:{token:
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[refresh,setRefresh]=useState(0);
  const [incidentForm,setIncidentForm]=useState({incidentNumber:"",assetId:"",serviceZoneId:"",incidentType:"visible_leak",source:"field_observation",severity:"medium",title:"",description:"",estimatedLossM3:""});
  const [assignSelections,setAssignSelections]=useState<Record<string,string>>({}),[period,setPeriod]=useState({from:"",to:""}),[inputMeters,setInputMeters]=useState<string[]>([]),[consumptionMeters,setConsumptionMeters]=useState<string[]>([]),[notes,setNotes]=useState("");
- const base="/organizations/"+organizationId,manager=["owner","utility_administrator","operations_manager"].includes(role),canReport=["owner","utility_administrator","operations_manager","field_technician","water_quality_officer","customer_service_agent"].includes(role),meters=assets.filter(a=>a.category==="meter"&&a.status!=="retired");
+ const base="/organizations/"+organizationId,manager=["owner","utility_administrator","operations_manager"].includes(role),canReport=["owner","utility_administrator","operations_manager","field_technician","water_quality_officer"].includes(role),meters=assets.filter(a=>a.category==="meter"&&a.status!=="retired");
  async function refreshData(){const [a,z,i,r,s,m]=await Promise.all([
  call<{items:Asset[]}>(base+"/assets?limit=100",token),call<Zone[]>(base+"/service-zones",token),
  call<{items:Incident[]}>(base+"/leak-incidents?limit=100",token),call<{items:BalanceReport[]}>(base+"/water-balance/reports?limit=100",token),
