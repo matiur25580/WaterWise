@@ -276,7 +276,7 @@ describe("WaterWise identity and tenant integration", () => {
         incidentNumber: "M8-LEAK-001", assetId: pump.body.data.asset._id,
         incidentType: "visible_leak", source: "field_observation", severity: "high",
         title: "North district main leak", description: "Visible water loss near the pump discharge line.",
-        estimatedLossM3: 35
+        reportedAt: "2026-01-02T12:00:00.000Z", estimatedLossM3: 35
       });
     expect(incident.status).toBe(201);
     expect(incident.body.data.incident.status).toBe("reported");
