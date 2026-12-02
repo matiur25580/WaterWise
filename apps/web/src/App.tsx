@@ -3,6 +3,7 @@ import InfrastructureWorkspace from "./InfrastructureWorkspace.js";
 import MaintenanceWorkspace from "./MaintenanceWorkspace.js";
 import WaterIntelligenceWorkspace from "./WaterIntelligenceWorkspace.js";
 import LeakAndLossWorkspace from "./LeakAndLossWorkspace.js";
+import ServiceInterruptionWorkspace from "./ServiceInterruptionWorkspace.js";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:4000/api/v1";
 type User = { id: string; email: string; displayName: string };
@@ -135,6 +136,7 @@ export default function App() {
         {selected && token && <MaintenanceWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
         {selected && token && selected.role !== "customer_service_agent" && <WaterIntelligenceWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
         {selected && token && selected.role !== "customer_service_agent" && <LeakAndLossWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
+        {selected && token && <ServiceInterruptionWorkspace token={token} organizationId={selected.organization._id} role={selected.role} />}
         <div className="metric-grid">
           <article className="metric"><p>Identity</p><strong>Verified</strong><span>{user.email}</span></article>
           <article className="metric"><p>Active memberships</p><strong>{memberships.length}</strong><span>Organization-scoped access</span></article>
