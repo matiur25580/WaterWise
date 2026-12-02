@@ -9,7 +9,8 @@
 | M5 | Water quality sampling and results | Complete |
 | M6 | Cumulative meter readings and consumption summaries | Complete |
 | M7 | Leak incident intake, triage, technician response and linked repair work orders | Implemented; CI/review pending |
-| M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Implemented; CI/review pending |
+| M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Complete |
+| M9 | Water-loss corrective action register, deadline governance and independent verification | Implemented; CI validation pending |
 
 ## M7 acceptance criteria
 - [x] Tenant-scoped incident intake with asset/zone validation
@@ -33,3 +34,20 @@
 
 ## Boundaries
 No fabricated telemetry, predictive leak claims, automatic dispatch, billing execution, regulatory certification, customer-level allocation or live SCADA/AMI/IoT integration.
+
+
+## M9 acceptance criteria
+- [x] Create tenant-scoped corrective actions linked to a saved water-balance report
+- [x] Capture category, priority, due date, action owner and bounded description
+- [x] Enforce active same-utility membership for an optional assignee
+- [x] Enforce controlled open → in-progress → ready-for-verification lifecycle
+- [x] Require a documented resolution summary before independent verification
+- [x] Prevent the creator and assigned action owner from verifying their own action
+- [x] Record verification outcome, reviewer, timestamp and note
+- [x] Append actor-attributed lifecycle and verification events
+- [x] Provide paginated register and tenant-scoped overdue/due-soon/verification summaries
+- [x] Add React action register, manager workflow and database-backed tenant/isolation tests
+- [ ] Complete exact-head CI and review
+
+## M9 boundaries
+No automatic dispatch, reminders, email/SMS/push, telemetry ingestion, proof of physical leakage reduction, regulatory certification or automated billing adjustments.
