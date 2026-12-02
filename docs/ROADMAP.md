@@ -29,7 +29,7 @@
 - [x] Persist source meter provenance and actor-attributed immutable snapshots
 - [x] Aggregated water-loss summary and responsive reporting workspace
 - [x] Unit/schema tests for water balance calculation and provenance
-- [ ] Database-backed tenant-isolation and route integration tests
+- [x] Database-backed tenant-isolation and route integration tests for leak incidents, meter reports and water-loss summary
 
 ## Boundaries
 No fabricated telemetry, predictive leak claims, automatic dispatch, billing execution, regulatory certification, customer-level allocation or live SCADA/AMI/IoT integration.
