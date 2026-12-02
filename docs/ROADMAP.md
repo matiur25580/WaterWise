@@ -8,8 +8,8 @@
 | M4 | Maintenance work orders and field assignment | Complete |
 | M5 | Water quality sampling and results | Complete |
 | M6 | Cumulative meter readings and consumption summaries | Complete |
-| M7 | Leak incident intake, triage, technician response and linked repair work orders | Implemented; CI/review pending |
-| M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Implemented; CI/review pending |
+| M7 | Leak incident intake, triage, technician response and linked repair work orders | Complete |
+| M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Complete |
 
 ## M7 acceptance criteria
 - [x] Tenant-scoped incident intake with asset/zone validation
