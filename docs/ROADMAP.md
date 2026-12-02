@@ -10,7 +10,7 @@
 | M6 | Cumulative meter readings and consumption summaries | Complete |
 | M7 | Leak incident intake, triage, technician response and linked repair work orders | Implemented; CI/review pending |
 | M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Complete |
-| M9 | Water-loss corrective action register, deadline governance and independent verification | Implemented; CI validation pending |
+| M9 | Water-loss corrective action register, deadline governance and independent verification | Complete (PR #11 merged; exact-head and post-merge CI passed) |
 
 ## M7 acceptance criteria
 - [x] Tenant-scoped incident intake with asset/zone validation
@@ -47,7 +47,14 @@ No fabricated telemetry, predictive leak claims, automatic dispatch, billing exe
 - [x] Append actor-attributed lifecycle and verification events
 - [x] Provide paginated register and tenant-scoped overdue/due-soon/verification summaries
 - [x] Add React action register, manager workflow and database-backed tenant/isolation tests
-- [ ] Complete exact-head CI and review
+- [x] Complete exact-head CI and review (PR #11 exact-head run #46933746823 passed)
 
 ## M9 boundaries
 No automatic dispatch, reminders, email/SMS/push, telemetry ingestion, proof of physical leakage reduction, regulatory certification or automated billing adjustments.
+
+
+## M9 validation record
+- Implementation PR: https://github.com/matiur25580/WaterWise/pull/11
+- Exact-head validation: https://github.com/matiur25580/WaterWise/actions/runs/46933746823 (passed)
+- Post-merge main validation: https://github.com/matiur25580/WaterWise/actions/runs/46933852131 (passed)
+- Merge commit: `976ed1bce7791599fdb5c095acc1e62865b35936`
