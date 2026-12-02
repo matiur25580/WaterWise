@@ -10,7 +10,7 @@ async function call<T>(path:string,token:string,init:RequestInit={}):Promise<T>{
 export default function LeakAndLossWorkspace({token,organizationId,role}:{token:string;organizationId:string;role:string}){
  const [assets,setAssets]=useState<Asset[]>([]),[zones,setZones]=useState<Zone[]>([]),[members,setMembers]=useState<Member[]>([]),[incidents,setIncidents]=useState<Incident[]>([]),[reports,setReports]=useState<BalanceReport[]>([]),[summary,setSummary]=useState<Summary|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[refresh,setRefresh]=useState(0);
- const [incidentForm,setIncidentForm]=useState({incidentNumber:"",assetId:"",serviceZoneId:"",incidentType:"visible_leak",source:"field_observation",severity:"moderate",title:"",description:"",estimatedLossM3:""});
+ const [incidentForm,setIncidentForm]=useState({incidentNumber:"",assetId:"",serviceZoneId:"",incidentType:"visible_leak",source:"field_observation",severity:"medium",title:"",description:"",estimatedLossM3:""});
  const [period,setPeriod]=useState({from:"",to:""}),[inputMeters,setInputMeters]=useState<string[]>([]),[consumptionMeters,setConsumptionMeters]=useState<string[]>([]),[notes,setNotes]=useState("");
  const base="/organizations/"+organizationId,manager=["owner","utility_administrator","operations_manager"].includes(role),canReport=["owner","utility_administrator","operations_manager","field_technician","water_quality_officer","customer_service_agent"].includes(role),meters=assets.filter(a=>a.category==="meter"&&a.status!=="retired");
  async function refreshData(){const [a,z,i,r,s,m]=await Promise.all([
