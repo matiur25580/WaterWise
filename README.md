@@ -120,3 +120,7 @@ See [Milestones 7–8 documentation](docs/milestones/milestone-7-8-leak-response
 - Dashboard summarizes saved water-balance reports and verified incident-loss records.
 
 NRW remains a coverage-dependent operational estimate. The platform does not claim regulatory water-audit compliance, customer billing, hydraulic modelling, live SCADA/IoT ingestion or predictive leak detection.
+
+
+## Milestone 9 — Water-loss corrective action governance
+The water-loss workspace now supports a tenant-scoped corrective action register linked to saved NRW snapshots. Actions have categories, priorities, due dates and optional utility-member ownership. Managers track investigation through a documented resolution and independent verification. The creator and assigned owner cannot verify their own action; verification outcome, reviewer and append-only event history are retained. Overdue, due-soon and verification queues are summarized from server-side records.
