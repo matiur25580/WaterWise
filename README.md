@@ -78,3 +78,24 @@ See [Milestone 3 infrastructure registry documentation](docs/milestone-3-infrast
 - Add a responsive work-order workspace with creation, assignment, status actions and history.
 
 See [Milestone 4 maintenance work orders documentation](docs/milestone-4-maintenance-work-orders.md). This milestone does not include predictive maintenance, external dispatch integrations, parts procurement, contractor portals, mobile offline sync or sensor-triggered work-order creation.
+
+
+## Milestone 5 — Water quality sampling & results
+
+- Tenant-scoped sample register linked to utility-owned source assets, with collection point, source type, sample timestamp, collector and optional laboratory metadata.
+- One-time result submission for pH, turbidity, free chlorine and E. coli; immutable submitted result sets.
+- Deterministic within-reference / attention / outside-reference screening outcomes using documented starter bands; these are operational indicators, not regulatory certification.
+- Role permissions for water-quality officers and utility managers, paginated filters, responsive sampling/result workspace and documentation.
+
+See [Milestone 5 water quality sampling documentation](docs/milestone-5-water-quality-sampling.md).
+
+## Milestone 6 — Meter reading & consumption intelligence
+
+- Append-only cumulative meter readings linked to active tenant-owned meter assets.
+- Monotonic timestamp/register validation, unique meter/time records and server-calculated interval consumption in m³.
+- Paginated reading history and per-meter/utility consumption summaries for optional date windows.
+- Field technician reading capture, utility-manager controls, role-based read access and responsive workspace.
+
+See [Milestone 6 meter reading intelligence documentation](docs/milestone-6-meter-reading-intelligence.md).
+
+Neither milestone claims live laboratory, AMI/IoT/SCADA integrations, billing, leak prediction, public-health alerts or regulatory certification. Manual data entry and operational review remain required.
