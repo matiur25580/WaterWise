@@ -8,8 +8,8 @@
 | M4 | Maintenance work orders and field assignment | Complete |
 | M5 | Water quality sampling and results | Complete |
 | M6 | Cumulative meter readings and consumption summaries | Complete |
-| M7 | Leak incident intake, triage, technician response and linked repair work orders | Implemented; CI/review pending |
-| M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Implemented; CI/review pending |
+| M7 | Leak incident intake, triage, technician response and linked repair work orders | Complete |
+| M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Complete |
 
 ## M7 acceptance criteria
 - [x] Tenant-scoped incident intake with asset/zone validation
@@ -33,3 +33,16 @@
 
 ## Boundaries
 No fabricated telemetry, predictive leak claims, automatic dispatch, billing execution, regulatory certification, customer-level allocation or live SCADA/AMI/IoT integration.
+
+
+## M9 acceptance criteria
+- [x] Tenant-scoped planned and emergency interruption records linked to active service zones
+- [x] Reject duplicate zones, foreign-tenant zones and overlapping planned interruption windows
+- [x] Validate planned → active → restored and planned → cancelled lifecycle transitions
+- [x] Record actual activation/restoration timestamps and reasoned cancellation
+- [x] Append-only actor-attributed lifecycle events and tenant-scoped history
+- [x] Responsive service interruption planning and status workspace
+- [x] MongoDB-backed lifecycle, overlap and tenant-isolation integration tests
+
+## M9 boundaries
+No customer notification delivery, valve control, SCADA/AMI/IoT ingestion, hydraulic modelling or automatic restoration confirmation.
