@@ -15,6 +15,8 @@ import { MeterReading } from "./models/meter-reading.js";
 import { WaterBalanceReport } from "./models/water-balance-report.js";
 import { LeakIncident } from "./models/leak-incident.js";
 import { LeakIncidentEvent } from "./models/leak-incident-event.js";
+import { WaterLossAction } from "./models/water-loss-action.js";
+import { WaterLossActionEvent } from "./models/water-loss-action-event.js";
 
 const origin = env.CLIENT_ORIGIN;
 const password = "WaterUtilityPass123";
@@ -34,7 +36,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
-  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes(), WorkOrder.syncIndexes(), WorkOrderEvent.syncIndexes(), MeterReading.syncIndexes(), WaterBalanceReport.syncIndexes(), LeakIncident.syncIndexes(), LeakIncidentEvent.syncIndexes()]);
+  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes(), WorkOrder.syncIndexes(), WorkOrderEvent.syncIndexes(), MeterReading.syncIndexes(), WaterBalanceReport.syncIndexes(), LeakIncident.syncIndexes(), LeakIncidentEvent.syncIndexes(), WaterLossAction.syncIndexes(), WaterLossActionEvent.syncIndexes()]);
 });
 afterAll(async () => {
   await mongoose.disconnect();
@@ -290,5 +292,48 @@ describe("WaterWise identity and tenant integration", () => {
     expect((await request(app).get(base + "/water-balance/reports").set("Authorization", `Bearer ${outsiderToken}`)).status).toBe(404);
     expect((await request(app).get(base + "/leak-incidents").set("Authorization", `Bearer ${outsiderToken}`)).status).toBe(404);
   });
+
+  it("governs water-loss corrective actions with tenant scope and independent verification", async () => {
+    const owner=await register("m9-owner@water.example","Water Loss Owner");
+    const manager=await register("m9-manager@water.example","Independent Reviewer");
+    const technician=await register("m9-tech@water.example","Assigned Technician");
+    const outsider=await register("m9-outsider@water.example","Outside Utility User");
+    const ownerToken=owner.body.data.accessToken as string,managerToken=manager.body.data.accessToken as string,techToken=technician.body.data.accessToken as string,outsiderToken=outsider.body.data.accessToken as string;
+    const org=await request(app).post("/api/v1/organizations").set("Authorization",`Bearer ${ownerToken}`).send({name:"M9 Loss Governance Utility"});
+    const organizationId=org.body.data.organization.id as string,base=`/api/v1/organizations/${organizationId}`;
+    const managerMember=await request(app).post(base+"/members").set("Authorization",`Bearer ${ownerToken}`).send({email:"m9-manager@water.example",role:"operations_manager"});
+    const technicianMember=await request(app).post(base+"/members").set("Authorization",`Bearer ${ownerToken}`).send({email:"m9-tech@water.example",role:"field_technician"});
+    expect(managerMember.status).toBe(201);expect(technicianMember.status).toBe(201);
+    const input=await request(app).post(base+"/assets").set("Authorization",`Bearer ${ownerToken}`).send({assetTag:"M9-INPUT",name:"District input meter",category:"meter"});
+    const consumption=await request(app).post(base+"/assets").set("Authorization",`Bearer ${ownerToken}`).send({assetTag:"M9-CONSUMPTION",name:"Authorized consumption meter",category:"meter"});
+    for(const [meterId,first,second] of [[input.body.data.asset._id,0,100],[consumption.body.data.asset._id,0,80]] as const){
+      await request(app).post(base+"/meter-readings").set("Authorization",`Bearer ${ownerToken}`).send({meterId,readAt:"2026-01-01T00:00:00.000Z",readingM3:first});
+      await request(app).post(base+"/meter-readings").set("Authorization",`Bearer ${ownerToken}`).send({meterId,readAt:"2026-01-02T00:00:00.000Z",readingM3:second});
+    }
+    const report=await request(app).post(base+"/water-balance/reports").set("Authorization",`Bearer ${ownerToken}`).send({from:"2026-01-01T00:00:00.000Z",to:"2026-01-03T00:00:00.000Z",systemInputMeterIds:[input.body.data.asset._id],authorizedConsumptionMeterIds:[consumption.body.data.asset._id]});
+    expect(report.status).toBe(201);
+    const actions=base+"/water-loss/actions",payload={reportId:report.body.data.report._id,actionNumber:"M9-ACT-001",title:"Investigate district water loss",description:"Inspect meter boundaries and investigate the unexplained water balance variance.",category:"meter_accuracy",priority:"high",dueAt:"2027-01-15T00:00:00.000Z",assignedMembershipId:technicianMember.body.data.id};
+    const created=await request(app).post(actions).set("Authorization",`Bearer ${ownerToken}`).send(payload);
+    expect(created.status).toBe(201);expect(created.body.data.action.status).toBe("open");
+    expect((await request(app).post(actions).set("Authorization",`Bearer ${ownerToken}`).send(payload)).status).toBe(409);
+    expect((await request(app).get(actions).set("Authorization",`Bearer ${outsiderToken}`)).status).toBe(404);
+    expect((await request(app).patch(actions+`/${created.body.data.action._id}/status`).set("Authorization",`Bearer ${ownerToken}`).send({status:"ready_for_verification",message:"Attempt to skip investigation"})).status).toBe(409);
+    const started=await request(app).patch(actions+`/${created.body.data.action._id}/status`).set("Authorization",`Bearer ${ownerToken}`).send({status:"in_progress",message:"Investigation started by utility operations team"});
+    expect(started.status).toBe(200);
+    const submitted=await request(app).patch(actions+`/${created.body.data.action._id}/status`).set("Authorization",`Bearer ${ownerToken}`).send({status:"ready_for_verification",message:"Meter boundary inspection completed and corrective work documented"});
+    expect(submitted.status).toBe(200);
+    const selfVerify=await request(app).post(actions+`/${created.body.data.action._id}/verify`).set("Authorization",`Bearer ${ownerToken}`).send({outcome:"effective",note:"Independent evidence confirms the correction"});
+    expect(selfVerify.status).toBe(403);
+    const assignedVerify=await request(app).post(actions+`/${created.body.data.action._id}/verify`).set("Authorization",`Bearer ${techToken}`).send({outcome:"effective",note:"Assigned technician cannot self verify"});
+    expect(assignedVerify.status).toBe(403);
+    const verified=await request(app).post(actions+`/${created.body.data.action._id}/verify`).set("Authorization",`Bearer ${managerToken}`).send({outcome:"effective",note:"Independent review confirms meter mapping evidence and repeatable readings"});
+    expect(verified.status).toBe(200);expect(verified.body.data.action.status).toBe("verified");
+    expect(verified.body.data.action.verificationOutcome).toBe("effective");
+    const events=await request(app).get(actions+`/${created.body.data.action._id}/events`).set("Authorization",`Bearer ${ownerToken}`);
+    expect(events.status).toBe(200);expect(events.body.data.items.map((x:{eventType:string})=>x.eventType)).toEqual(["created","status_changed","status_changed","verified"]);
+    const summary=await request(app).get(actions+"/summary").set("Authorization",`Bearer ${ownerToken}`);
+    expect(summary.status).toBe(200);expect(summary.body.data).toMatchObject({verified:1,active:0});
+  });
+
 
 });
