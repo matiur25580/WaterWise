@@ -11,6 +11,10 @@ import { ServiceZone } from "./models/service-zone.js";
 import { UtilityAsset } from "./models/utility-asset.js";
 import { WorkOrder } from "./models/work-order.js";
 import { WorkOrderEvent } from "./models/work-order-event.js";
+import { MeterReading } from "./models/meter-reading.js";
+import { WaterBalanceReport } from "./models/water-balance-report.js";
+import { LeakIncident } from "./models/leak-incident.js";
+import { LeakIncidentEvent } from "./models/leak-incident-event.js";
 
 const origin = env.CLIENT_ORIGIN;
 const password = "WaterUtilityPass123";
@@ -30,7 +34,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
-  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes(), WorkOrder.syncIndexes(), WorkOrderEvent.syncIndexes()]);
+  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes(), WorkOrder.syncIndexes(), WorkOrderEvent.syncIndexes(), MeterReading.syncIndexes(), WaterBalanceReport.syncIndexes(), LeakIncident.syncIndexes(), LeakIncidentEvent.syncIndexes()]);
 });
 afterAll(async () => {
   await mongoose.disconnect();
@@ -214,6 +218,77 @@ describe("WaterWise identity and tenant integration", () => {
     expect(duplicate.status).toBe(409);
     const invalidTransition = await request(app).post(path + `/${created.body.data.workOrder._id}/transition`).set("Authorization", `Bearer ${token}`).send({ status: "completed", completionSummary: "Not allowed before assignment and work starts." });
     expect(invalidTransition.status).toBe(409);
+  });
+
+  it("persists leak response and meter-based water-loss reports with tenant isolation", async () => {
+    const owner = await register("m8-owner@water.example", "Water Loss Owner");
+    const outsider = await register("m8-outsider@water.example", "Outside Utility User");
+    expect(owner.status).toBe(201);
+    expect(outsider.status).toBe(201);
+    const ownerToken = owner.body.data.accessToken as string;
+    const outsiderToken = outsider.body.data.accessToken as string;
+    const created = await request(app).post("/api/v1/organizations")
+      .set("Authorization", `Bearer ${ownerToken}`).send({ name: "M8 Water Loss Utility" });
+    expect(created.status).toBe(201);
+    const organizationId = created.body.data.organization.id as string;
+    const base = `/api/v1/organizations/${organizationId}`;
+    const systemMeter = await request(app).post(base + "/assets").set("Authorization", `Bearer ${ownerToken}`)
+      .send({ assetTag: "M8-INPUT", name: "District input meter", category: "meter" });
+    const consumptionMeter = await request(app).post(base + "/assets").set("Authorization", `Bearer ${ownerToken}`)
+      .send({ assetTag: "M8-CONSUMPTION", name: "Authorized consumption meter", category: "meter" });
+    const pump = await request(app).post(base + "/assets").set("Authorization", `Bearer ${ownerToken}`)
+      .send({ assetTag: "M8-PUMP", name: "North district pump", category: "pump" });
+    expect(systemMeter.status).toBe(201);
+    expect(consumptionMeter.status).toBe(201);
+    expect(pump.status).toBe(201);
+    const readings = base + "/meter-readings";
+    for (const [meterId, first, second] of [
+      [systemMeter.body.data.asset._id, 0, 1000],
+      [consumptionMeter.body.data.asset._id, 0, 760]
+    ] as const) {
+      expect((await request(app).post(readings).set("Authorization", `Bearer ${ownerToken}`).send({
+        meterId, readAt: "2026-01-01T00:00:00.000Z", readingM3: first
+      })).status).toBe(201);
+      expect((await request(app).post(readings).set("Authorization", `Bearer ${ownerToken}`).send({
+        meterId, readAt: "2026-01-02T00:00:00.000Z", readingM3: second
+      })).status).toBe(201);
+    }
+    const report = await request(app).post(base + "/water-balance/reports")
+      .set("Authorization", `Bearer ${ownerToken}`).send({
+        from: "2026-01-01T00:00:00.000Z", to: "2026-01-03T00:00:00.000Z",
+        systemInputMeterIds: [systemMeter.body.data.asset._id],
+        authorizedConsumptionMeterIds: [consumptionMeter.body.data.asset._id]
+      });
+    expect(report.status).toBe(201);
+    expect(report.body.data.report.systemInputM3).toBe(1000);
+    expect(report.body.data.report.authorizedConsumptionM3).toBe(760);
+    expect(report.body.data.report.nonRevenueWaterM3).toBe(240);
+    expect(report.body.data.report.nonRevenueWaterPercent).toBe(24);
+    const overlap = await request(app).post(base + "/water-balance/reports")
+      .set("Authorization", `Bearer ${ownerToken}`).send({
+        from: "2026-01-02T00:00:00.000Z", to: "2026-01-04T00:00:00.000Z",
+        systemInputMeterIds: [systemMeter.body.data.asset._id],
+        authorizedConsumptionMeterIds: [consumptionMeter.body.data.asset._id]
+      });
+    expect(overlap.status).toBe(409);
+    const incident = await request(app).post(base + "/leak-incidents")
+      .set("Authorization", `Bearer ${ownerToken}`).send({
+        incidentNumber: "M8-LEAK-001", assetId: pump.body.data.asset._id,
+        incidentType: "visible_leak", source: "field_observation", severity: "high",
+        title: "North district main leak", description: "Visible water loss near the pump discharge line.",
+        estimatedLossM3: 35
+      });
+    expect(incident.status).toBe(201);
+    expect(incident.body.data.incident.status).toBe("reported");
+    expect(await LeakIncidentEvent.countDocuments({ organization: organizationId, incident: incident.body.data.incident._id })).toBe(1);
+    const summary = await request(app).get(base + "/water-loss/summary?from=2026-01-01T00:00:00.000Z&to=2026-01-04T00:00:00.000Z")
+      .set("Authorization", `Bearer ${ownerToken}`);
+    expect(summary.status).toBe(200);
+    expect(summary.body.data.reportCount).toBe(1);
+    expect(summary.body.data.nonRevenueWaterM3).toBe(240);
+    expect(summary.body.data.incidents.total).toBe(1);
+    expect((await request(app).get(base + "/water-balance/reports").set("Authorization", `Bearer ${outsiderToken}`)).status).toBe(404);
+    expect((await request(app).get(base + "/leak-incidents").set("Authorization", `Bearer ${outsiderToken}`)).status).toBe(404);
   });
 
 });
