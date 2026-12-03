@@ -7,7 +7,7 @@ export interface WaterQualityExcursionDocument extends mongoose.Document {
  organization:Types.ObjectId;sample:Types.ObjectId;caseNumber:string;severity:"low"|"medium"|"high"|"critical";
  summary:string;containmentAction:string;rootCauseCategory:typeof qualityRootCauseCategories[number];accountableOwner:Types.ObjectId;dueAt:Date;
  assessmentSnapshot:QualityAssessmentSnapshot;status:typeof waterQualityExcursionStatuses[number];createdBy:Types.ObjectId;
- reviewedBy?:Types.ObjectId;reviewedAt?:Date;reviewNote?:string;evidenceReferences:string[];resubmissionCount:number;
+ reviewedBy?:Types.ObjectId;reviewedAt?:Date;reviewNote?:string;reviewOutcome?:"effective"|"ineffective"|"more_evidence_required";evidenceReferences:string[];resubmissionCount:number;
 }
 const measurementSchema=new Schema<QualityMeasurementSnapshot>({
  parameter:{type:String,required:true,immutable:true},value:{type:Number,required:true,immutable:true},unit:{type:String,required:true,immutable:true},
@@ -29,10 +29,10 @@ const schema=new Schema<WaterQualityExcursionDocument>({
  rootCauseCategory:{type:String,enum:qualityRootCauseCategories,required:true},accountableOwner:{type:Schema.Types.ObjectId,ref:"User",required:true},dueAt:{type:Date,required:true},
  assessmentSnapshot:{type:snapshotSchema,required:true,immutable:true},
  status:{type:String,enum:waterQualityExcursionStatuses,default:"submitted",required:true},createdBy:{type:Schema.Types.ObjectId,ref:"User",required:true,immutable:true},
- reviewedBy:{type:Schema.Types.ObjectId,ref:"User"},reviewedAt:Date,reviewNote:{type:String,trim:true,maxlength:2000},
+ reviewedBy:{type:Schema.Types.ObjectId,ref:"User"},reviewedAt:Date,reviewNote:{type:String,trim:true,maxlength:2000},reviewOutcome:{type:String,enum:["effective","ineffective","more_evidence_required"]},
  evidenceReferences:{type:[String],default:[],validate:{validator:(v:string[])=>v.length<=10&&v.every(x=>/^(vault|s3|gs):\/\/[A-Za-z0-9._/-]{1,500}$/.test(x)),message:"Evidence references must be safe vault://, s3:// or gs:// pointers."}},
  resubmissionCount:{type:Number,default:0,min:0,max:20,required:true}
 },{timestamps:true,versionKey:false});
 schema.index({organization:1,caseNumber:1},{unique:true});schema.index({organization:1,status:1,createdAt:-1});schema.index({organization:1,sample:1,createdAt:-1});schema.index({organization:1,accountableOwner:1,status:1,dueAt:1});
-schema.pre("validate",function(){if(this.status==="resolved"&&(!this.reviewedBy||!this.reviewedAt||!this.reviewNote))this.invalidate("reviewedAt","Resolved excursions require independent reviewer attribution and a note.");});
+schema.pre("validate",function(){if(this.status==="resolved"&&(!this.reviewedBy||!this.reviewedAt||!this.reviewNote||this.reviewOutcome!=="effective"))this.invalidate("reviewedAt","Resolved excursions require an effective outcome, independent reviewer attribution and a note.");});
 export const WaterQualityExcursion=mongoose.models.WaterQualityExcursion as mongoose.Model<WaterQualityExcursionDocument>||mongoose.model<WaterQualityExcursionDocument>("WaterQualityExcursion",schema);
