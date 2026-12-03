@@ -21,6 +21,7 @@ const schema=new Schema<WaterQualityStandardDocument>({
 },{timestamps:true,versionKey:false});
 schema.index({organization:1,parameter:1,sourceType:1,version:1},{unique:true});
 schema.index({organization:1,parameter:1,sourceType:1,status:1,effectiveFrom:-1});
+schema.index({organization:1,parameter:1,sourceType:1},{unique:true,partialFilterExpression:{status:"active"}});
 schema.pre("validate",function(){
  if(this.maxValue<this.minValue)this.invalidate("maxValue","Maximum reference value must be greater than or equal to minimum.");
  if(this.criticalMinValue!==undefined&&this.criticalMinValue>this.minValue)this.invalidate("criticalMinValue","Critical lower bound must not exceed the reference lower bound.");
