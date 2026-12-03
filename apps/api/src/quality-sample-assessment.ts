@@ -13,7 +13,7 @@ export function assessQualitySample(sample:Pick<WaterQualitySampleDocument,"sour
  const measurements:QualityMeasurementSnapshot[]=[];
  for(const item of parameterValues){
   const value=sample[item.valueKey];if(value===undefined||value===null)continue;
-  const standard=standards.filter(s=>s.parameter===item.parameter&&s.sourceType===sample.sourceType&&s.status==="active"&&s.effectiveFrom<=sample.testedAt!&&(!s.effectiveTo||s.effectiveTo>=sample.testedAt!)).sort((a,b)=>b.version-a.version)[0];
+  const standard=standards.filter(s=>s.parameter===item.parameter&&s.sourceType===sample.sourceType&&s.effectiveFrom<=sample.testedAt!&&(!s.effectiveTo||s.effectiveTo>=sample.testedAt!)).sort((a,b)=>b.version-a.version)[0];
   if(!standard)throw new Error("No effective quality standard for "+item.parameter+" ("+sample.sourceType+").");
   const outside=value<standard.minValue||value>standard.maxValue;
   const critical=(standard.criticalMinValue!==undefined&&value<standard.criticalMinValue)||(standard.criticalMaxValue!==undefined&&value>standard.criticalMaxValue);
