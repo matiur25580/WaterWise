@@ -94,7 +94,8 @@ This is an internal utility investigation workflow. It does not determine public
 - [x] Require independent verification by someone other than the case creator and accountable owner
 - [x] Record explicit effective, ineffective or more-evidence-required outcomes and append actor-attributed events
 - [x] Add deterministic assessment and schema tests plus standards and investigation workspace UI
-- [ ] Complete exact-head CI, route-level tenant-isolation coverage and review
+- [x] Add database-backed route integration coverage for tenant isolation, standard retirement/history, case creation and independent verification
+- [ ] Complete exact-head CI and review
 
 ## M13 boundaries
 Standards are utility-managed operational thresholds, not regulatory or medical advice. No sensor/SCADA integration, laboratory certification, public-health determination, regulatory filing, automated customer alert, or automatic declaration that water is safe.
