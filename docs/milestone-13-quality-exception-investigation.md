@@ -14,3 +14,14 @@ Track the investigation, corrective response, and independent verification of re
 
 ## Boundaries
 No sensor integration, laboratory certification, public health determination, regulatory filing, or automatic declaration that water is safe.
+
+## Implemented design
+- Standards are organization-scoped and versioned by parameter and source type. A new version is published only after the prior active version is retired.
+- Each sample assessment uses the active standard effective at the sample's test timestamp. The server calculates the classification and severity.
+- Case creation stores an immutable assessment snapshot containing sample provenance, measured values, units, standard IDs/versions, bounds, asset identity and service-zone context.
+- Cases require a root-cause category, active same-utility accountable owner, due date and safe evidence pointers.
+- Verification outcomes are explicit: effective, ineffective, or more evidence required. The case creator and accountable owner cannot verify the case.
+- The API retains actor-attributed case events and uses conditional state updates to reject stale decisions.
+
+## Validation
+Exact-head GitHub Actions validation is required before this milestone can be marked complete. No claim of production deployment, laboratory certification, regulatory compliance or public-health determination is made.
