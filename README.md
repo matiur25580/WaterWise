@@ -131,6 +131,17 @@ Flagged water-quality samples (attention or outside-reference) can be escalated 
 
 ---
 
+## Milestone 12 — Follow-up sampling quality oversight
+
+**Implemented on `main`** and documented in [`docs/milestone-12-portfolio-oversight.md`](docs/milestone-12-portfolio-oversight.md).
+
+- **Portfolio endpoint:** `GET /api/v1/organizations/:organizationId/water-quality/follow-ups/oversight`
+- **Oversight:** Reports submitted, accepted and rework-required follow-ups, records submitted for more than seven days, and the oldest pending submission timestamp. It uses the existing quality-read permission and server-derived organization context.
+- **Workspace:** The water-quality excursion workspace shows follow-up volume, independent-review backlog and aging submissions.
+- **Governance boundary:** These are workflow and evidence-aging measures, not a water-safety determination, regulatory certification, automatic escalation or laboratory accreditation.
+
+The overview is derived from persisted, tenant- or matter-scoped workflow records; it is an operational visibility feature, not an autonomous decision engine.
+
 ## Product brief and intended users
 WaterWise supports municipal water utilities, water districts, infrastructure operators, field supervisors, water-quality officers, maintenance planners and operational analysts. It connects asset/service-zone records with maintenance, quality sampling, meter readings, leak response and water-loss reporting.
 
@@ -163,7 +174,7 @@ All 12 vertically arranged panels below are **illustrative mockups** with fictio
 9. **Water-loss and NRW analysis** — Input versus authorized consumption, with coverage context.
 10. **Water-balance report detail** — Saved period reports, source readings and provenance.
 11. **Operational performance trends** — Incident response and utility service indicators.
-12. **Audit and access governance** — Tenant roles, permissions and append-only event history.
+12. **M12 follow-up sampling oversight** — Independent-review backlog, rework follow-ups and oldest pending submission
 
 ## Roadmap and readiness
 The existing milestone sections describe implemented workflows. Candidate future increments include secured SCADA/AMI adapters, data-quality anomaly review, offline field capture, alert delivery, observability and independent utility/security validation. They are not represented as delivered. WaterWise is not a hydraulic model, billing platform or regulatory compliance certificate.
