@@ -17,6 +17,10 @@ import { LeakIncident } from "./models/leak-incident.js";
 import { LeakIncidentEvent } from "./models/leak-incident-event.js";
 import { WaterLossAction } from "./models/water-loss-action.js";
 import { WaterLossActionEvent } from "./models/water-loss-action-event.js";
+import { WaterQualitySample } from "./models/water-quality-sample.js";
+import { WaterQualityStandard } from "./models/water-quality-standard.js";
+import { WaterQualityExcursion } from "./models/water-quality-excursion.js";
+import { WaterQualityExcursionEvent } from "./models/water-quality-excursion-event.js";
 
 const origin = env.CLIENT_ORIGIN;
 const password = "WaterUtilityPass123";
@@ -36,7 +40,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await mongoose.connection.dropDatabase();
-  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes(), WorkOrder.syncIndexes(), WorkOrderEvent.syncIndexes(), MeterReading.syncIndexes(), WaterBalanceReport.syncIndexes(), LeakIncident.syncIndexes(), LeakIncidentEvent.syncIndexes(), WaterLossAction.syncIndexes(), WaterLossActionEvent.syncIndexes()]);
+  await Promise.all([User.syncIndexes(), Organization.syncIndexes(), Membership.syncIndexes(), RefreshSession.syncIndexes(), ServiceZone.syncIndexes(), UtilityAsset.syncIndexes(), WorkOrder.syncIndexes(), WorkOrderEvent.syncIndexes(), MeterReading.syncIndexes(), WaterBalanceReport.syncIndexes(), LeakIncident.syncIndexes(), LeakIncidentEvent.syncIndexes(), WaterLossAction.syncIndexes(), WaterLossActionEvent.syncIndexes(), WaterQualitySample.syncIndexes(), WaterQualityStandard.syncIndexes(), WaterQualityExcursion.syncIndexes(), WaterQualityExcursionEvent.syncIndexes()]);
 });
 afterAll(async () => {
   await mongoose.disconnect();
@@ -334,6 +338,86 @@ describe("WaterWise identity and tenant integration", () => {
     const summary=await request(app).get(actions+"/summary").set("Authorization",`Bearer ${ownerToken}`);
     expect(summary.status).toBe(200);expect(summary.body.data).toMatchObject({verified:1,active:0});
   });
+
+  it("uses tenant-scoped versioned standards and independently verifies immutable excursion snapshots", async () => {
+    const owner = await register("m13-owner@water.example", "M13 Utility Owner");
+    const reviewer = await register("m13-reviewer@water.example", "M13 Independent Reviewer");
+    const outsider = await register("m13-outsider@water.example", "M13 Outside User");
+    const ownerToken = owner.body.data.accessToken as string;
+    const reviewerToken = reviewer.body.data.accessToken as string;
+    const outsiderToken = outsider.body.data.accessToken as string;
+    const created = await request(app).post("/api/v1/organizations").set("Authorization", `Bearer ${ownerToken}`).send({ name: "M13 Standards Utility" });
+    expect(created.status).toBe(201);
+    const organizationId = created.body.data.organization.id as string;
+    const base = `/api/v1/organizations/${organizationId}`;
+    const added = await request(app).post(base + "/members").set("Authorization", `Bearer ${ownerToken}`).send({ email: "m13-reviewer@water.example", role: "operations_manager" });
+    expect(added.status).toBe(201);
+    const members = await request(app).get(base + "/members").set("Authorization", `Bearer ${ownerToken}`);
+    const ownerMembership = members.body.data.find((m: { role: string }) => m.role === "owner");
+    const ownerId = ownerMembership.user._id as string;
+
+    const asset = await request(app).post(base + "/assets").set("Authorization", `Bearer ${ownerToken}`)
+      .send({ assetTag: "M13-PLANT-01", name: "North treatment outlet", category: "treatment_plant", criticality: "high" });
+    expect(asset.status).toBe(201);
+
+    const standards = base + "/water-quality/standards";
+    const published = await request(app).post(standards).set("Authorization", `Bearer ${ownerToken}`).send({
+      parameter: "ph", sourceType: "treated_water", unit: "pH", minValue: 6.5, maxValue: 8.5,
+      criticalMinValue: 6, criticalMaxValue: 9, effectiveFrom: "2026-01-01T00:00:00.000Z"
+    });
+    expect(published.status).toBe(201);
+    expect(published.body.data.standard.version).toBe(1);
+    const duplicateActive = await request(app).post(standards).set("Authorization", `Bearer ${ownerToken}`).send({
+      parameter: "ph", sourceType: "treated_water", unit: "pH", minValue: 6.5, maxValue: 8.5,
+      effectiveFrom: "2026-01-01T00:00:00.000Z"
+    });
+    expect(duplicateActive.status).toBe(409);
+
+    const sample = await request(app).post(base + "/water-quality/samples").set("Authorization", `Bearer ${ownerToken}`).send({
+      sampleNumber: "M13-WQ-001", assetId: asset.body.data.asset._id, sampledAt: "2026-06-01T08:00:00.000Z",
+      sourceType: "treated_water", collectionPoint: "North plant outlet", laboratory: "Utility laboratory"
+    });
+    expect(sample.status).toBe(201);
+    const results = await request(app).post(base + `/water-quality/samples/${sample.body.data.sample._id}/results`)
+      .set("Authorization", `Bearer ${ownerToken}`).send({ testedAt: "2026-06-02T08:00:00.000Z", ph: 6.2 });
+    expect(results.status).toBe(200);
+    expect(results.body.data.sample.outcome).toBe("attention");
+
+    const retired = await request(app).post(standards + `/${published.body.data.standard._id}/retire`).set("Authorization", `Bearer ${ownerToken}`).send({});
+    expect(retired.status).toBe(200);
+    expect(retired.body.data.standard.status).toBe("retired");
+
+    const cases = base + "/water-quality/excursions";
+    const opened = await request(app).post(cases).set("Authorization", `Bearer ${ownerToken}`).send({
+      sampleId: sample.body.data.sample._id, caseNumber: "M13-WQX-001",
+      summary: "Treated water pH is below the effective utility reference range and needs investigation.",
+      containmentAction: "Collect a confirmatory sample and review the treatment process log.",
+      rootCauseCategory: "treatment_process", accountableOwnerId: ownerId,
+      dueAt: "2027-01-15T00:00:00.000Z", evidenceReferences: ["vault://quality/m13/sample-001"]
+    });
+    expect(opened.status).toBe(201);
+    expect(opened.body.data.excursion.severity).toBe("high");
+    expect(opened.body.data.excursion.assessmentSnapshot.measurements[0]).toMatchObject({
+      parameter: "ph", value: 6.2, standardVersion: 1, classification: "attention"
+    });
+    expect(opened.body.data.excursion.assessmentSnapshot.assetTag).toBe("M13-PLANT-01");
+
+    const outsiderStandards = await request(app).get(standards).set("Authorization", `Bearer ${outsiderToken}`);
+    const outsiderCases = await request(app).get(cases).set("Authorization", `Bearer ${outsiderToken}`);
+    expect(outsiderStandards.status).toBe(404);
+    expect(outsiderCases.status).toBe(404);
+
+    const selfReview = await request(app).post(cases + `/${opened.body.data.excursion._id}/decision`)
+      .set("Authorization", `Bearer ${ownerToken}`).send({ decision: "effective", note: "Owner cannot independently verify this corrective action." });
+    expect(selfReview.status).toBe(403);
+    const verified = await request(app).post(cases + `/${opened.body.data.excursion._id}/decision`)
+      .set("Authorization", `Bearer ${reviewerToken}`).send({ decision: "effective", note: "Independent review confirms corrective evidence and an effective disposition." });
+    expect(verified.status).toBe(200);
+    expect(verified.body.data.excursion.status).toBe("resolved");
+    expect(verified.body.data.excursion.reviewOutcome).toBe("effective");
+    expect(await WaterQualityExcursionEvent.countDocuments({ organization: organizationId, excursion: opened.body.data.excursion._id })).toBe(2);
+  });
+
 
 
 });
