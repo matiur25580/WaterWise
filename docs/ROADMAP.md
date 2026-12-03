@@ -72,5 +72,12 @@ No automatic dispatch, reminders, email/SMS/push, telemetry ingestion, proof of 
 - [x] Add React investigation workspace, schema tests and milestone documentation
 - [ ] Complete exact-head CI and review
 
+## M12 acceptance criteria
+- [x] Add tenant-scoped follow-up sampling status aggregation
+- [x] Report submitted, accepted, rework-required and stale submitted records
+- [x] Surface follow-up verification workload in the excursion workspace
+- [x] Add deterministic summary tests and milestone documentation
+- [ ] Complete exact-head CI and review
+
 ## M10 boundaries
 This is an internal utility investigation workflow. It does not determine public-health safety, replace laboratory judgement, issue regulatory notifications, certify drinking water, trigger automatic customer advisories or control treatment/distribution equipment.
