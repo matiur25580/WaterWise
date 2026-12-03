@@ -128,3 +128,42 @@ The water-loss workspace now supports a tenant-scoped corrective action register
  
 ## Milestone 10 — Water-quality excursion investigation & disposition
 Flagged water-quality samples (attention or outside-reference) can be escalated into tenant-scoped investigation cases with severity, containment/follow-up actions and safe evidence references. Independent reviewers can resolve a case or request rework; only the original creator can resubmit. Actor-attributed lifecycle history is retained. This is internal operational governance, not public-health determination, regulatory notification or drinking-water certification.
+
+---
+
+## Product brief and intended users
+WaterWise supports municipal water utilities, water districts, infrastructure operators, field supervisors, water-quality officers, maintenance planners and operational analysts. It connects asset/service-zone records with maintenance, quality sampling, meter readings, leak response and water-loss reporting.
+
+## Enterprise capability map
+- Infrastructure and service-zone registry with tenant-bound references.
+- Field maintenance and guarded work-order lifecycle.
+- Water-quality sample/result records with explicit screening boundaries.
+- Append-only meter readings and server-derived consumption deltas.
+- Leak incident response and coverage-dependent NRW intelligence.
+
+## Architecture and verification
+React/TypeScript/Vite, Express/TypeScript and MongoDB/Mongoose, with Zod configuration validation, role-scoped APIs and Docker-based local services. Run `npm run typecheck`, `npm test` and `npm run build`; check CI independently. Preserve source readings and provenance for derived metrics.
+
+## Security, safety and data quality
+Tenant scope comes from authenticated membership, not client input. Restrict operational data by role, record state transitions, protect credentials and use TLS, managed secrets, backup/restore, monitoring and independent review before production. Meter-derived water balances depend on coverage and input quality; screening flags are not regulatory certification, public-health advice or a substitute for qualified review.
+
+## Illustrative dashboard gallery
+All 12 vertically arranged panels below are **illustrative mockups** with fictional data, not captured live screens or live SCADA/IoT telemetry.
+
+![WaterWise twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
+
+1. **Utility operations overview** — Service coverage, active incidents and asset condition.
+2. **Infrastructure asset registry** — Pumps, pipes, valves, meters and treatment assets.
+3. **Service-zone map** — Zone boundaries, ownership and service-area status.
+4. **Preventive maintenance board** — Due work, technician assignment and maintenance history.
+5. **Water-quality sampling** — Sampling points, submitted results and screening flags.
+6. **Meter reading intelligence** — Meter readings, interval deltas and coverage.
+7. **Leak incident response** — Leak triage, severity, response and resolution.
+8. **Field work-order workspace** — Assigned work, field notes and completion review.
+9. **Water-loss and NRW analysis** — Input versus authorized consumption, with coverage context.
+10. **Water-balance report detail** — Saved period reports, source readings and provenance.
+11. **Operational performance trends** — Incident response and utility service indicators.
+12. **Audit and access governance** — Tenant roles, permissions and append-only event history.
+
+## Roadmap and readiness
+The existing milestone sections describe implemented workflows. Candidate future increments include secured SCADA/AMI adapters, data-quality anomaly review, offline field capture, alert delivery, observability and independent utility/security validation. They are not represented as delivered. WaterWise is not a hydraulic model, billing platform or regulatory compliance certificate.
