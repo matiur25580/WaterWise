@@ -10,7 +10,7 @@
 | M6 | Cumulative meter readings and consumption summaries | Complete |
 | M7 | Leak incident intake, triage, technician response and linked repair work orders | Implemented; CI/review pending |
 | M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Complete |
-| M9 | Water-loss corrective action register, deadline governance and independent verification | Complete (PR #11 merged; exact-head and post-merge CI passed) |
+| M9 | Water-loss corrective action register, deadline governance and independent verification | Complete (PR #11 merged; exact-head and post-merge CI passed) |\n| M10 | Water-quality excursion investigation, containment and independent disposition | Implemented; CI/review pending |
 
 ## M7 acceptance criteria
 - [x] Tenant-scoped incident intake with asset/zone validation
@@ -58,3 +58,19 @@ No automatic dispatch, reminders, email/SMS/push, telemetry ingestion, proof of 
 - Exact-head validation: https://github.com/matiur25580/WaterWise/actions/runs/46933746823 (passed)
 - Post-merge main validation: https://github.com/matiur25580/WaterWise/actions/runs/46933852131 (passed)
 - Merge commit: `976ed1bce7791599fdb5c095acc1e62865b35936`
+
+ 
+## M10 acceptance criteria
+- [x] Open tenant-scoped excursion cases only from same-utility samples assessed as attention or outside-reference
+- [x] Capture case number, severity, investigation summary and containment/follow-up action
+- [x] Accept only safe evidence pointers (vault://, s3://, gs://); no binary upload or file serving
+- [x] Enforce organization-unique case numbers and bounded paginated register
+- [x] Require independent reviewer attribution and reasoned resolve/rework decisions
+- [x] Prevent case creators from reviewing their own cases
+- [x] Support creator-only resubmission with a bounded 20-attempt limit
+- [x] Append actor-attributed lifecycle events and provide event history
+- [x] Add React investigation workspace, schema tests and milestone documentation
+- [ ] Complete exact-head CI and review
+
+## M10 boundaries
+This is an internal utility investigation workflow. It does not determine public-health safety, replace laboratory judgement, issue regulatory notifications, certify drinking water, trigger automatic customer advisories or control treatment/distribution equipment.
