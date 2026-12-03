@@ -158,23 +158,82 @@ React/TypeScript/Vite, Express/TypeScript and MongoDB/Mongoose, with Zod configu
 ## Security, safety and data quality
 Tenant scope comes from authenticated membership, not client input. Restrict operational data by role, record state transitions, protect credentials and use TLS, managed secrets, backup/restore, monitoring and independent review before production. Meter-derived water balances depend on coverage and input quality; screening flags are not regulatory certification, public-health advice or a substitute for qualified review.
 
-## Illustrative dashboard gallery
-All 12 vertically arranged panels below are **illustrative mockups** with fictional data, not captured live screens or live SCADA/IoT telemetry.
+## Dashboard showcase — 12 illustrative screens
 
-![WaterWise twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
+The following screens are **illustrative interface concepts** with fictional water-utility records and metrics. They are not live SCADA/IoT telemetry, real operational records or screenshots from a deployed utility system. Each panel is shown full-width in a single-column sequence.
 
-1. **Utility operations overview** — Service coverage, active incidents and asset condition.
-2. **Infrastructure asset registry** — Pumps, pipes, valves, meters and treatment assets.
-3. **Service-zone map** — Zone boundaries, ownership and service-area status.
-4. **Preventive maintenance board** — Due work, technician assignment and maintenance history.
-5. **Water-quality sampling** — Sampling points, submitted results and screening flags.
-6. **Meter reading intelligence** — Meter readings, interval deltas and coverage.
-7. **Leak incident response** — Leak triage, severity, response and resolution.
-8. **Field work-order workspace** — Assigned work, field notes and completion review.
-9. **Water-loss and NRW analysis** — Input versus authorized consumption, with coverage context.
-10. **Water-balance report detail** — Saved period reports, source readings and provenance.
-11. **Operational performance trends** — Incident response and utility service indicators.
-12. **M12 follow-up sampling oversight** — Independent-review backlog, rework follow-ups and oldest pending submission
+### 01 · Utility operations overview
+
+![WaterWise illustrative dashboard 01: Utility operations overview](docs/assets/dashboard/01-utility-operations-overview.svg)
+
+Service coverage, active incidents and asset condition.
+
+### 02 · Infrastructure asset registry
+
+![WaterWise illustrative dashboard 02: Infrastructure asset registry](docs/assets/dashboard/02-infrastructure-asset-registry.svg)
+
+Tenant-owned pumps, pipes, valves, meters and treatment assets.
+
+### 03 · Service-zone operations
+
+![WaterWise illustrative dashboard 03: Service-zone operations](docs/assets/dashboard/03-service-zone-operations.svg)
+
+Service-area status, ownership and zone-level context.
+
+### 04 · Preventive maintenance board
+
+![WaterWise illustrative dashboard 04: Preventive maintenance board](docs/assets/dashboard/04-preventive-maintenance-board.svg)
+
+Maintenance priorities, due work and technician accountability.
+
+### 05 · Water-quality sampling
+
+![WaterWise illustrative dashboard 05: Water-quality sampling](docs/assets/dashboard/05-water-quality-sampling.svg)
+
+Sampling activity, submitted measurements and screening outcomes.
+
+### 06 · Meter reading intelligence
+
+![WaterWise illustrative dashboard 06: Meter reading intelligence](docs/assets/dashboard/06-meter-reading-intelligence.svg)
+
+Meter reading coverage, interval consumption and data quality.
+
+### 07 · Leak incident response
+
+![WaterWise illustrative dashboard 07: Leak incident response](docs/assets/dashboard/07-leak-incident-response.svg)
+
+Leak triage, severity, response ownership and resolution.
+
+### 08 · Field work-order workspace
+
+![WaterWise illustrative dashboard 08: Field work-order workspace](docs/assets/dashboard/08-field-work-order-workspace.svg)
+
+Assigned field work, completion notes and work-order history.
+
+### 09 · Water-loss and NRW analysis
+
+![WaterWise illustrative dashboard 09: Water-loss and NRW analysis](docs/assets/dashboard/09-water-loss-and-nrw-analysis.svg)
+
+System input versus authorized consumption with coverage context.
+
+### 10 · Water-balance report detail
+
+![WaterWise illustrative dashboard 10: Water-balance report detail](docs/assets/dashboard/10-water-balance-report-detail.svg)
+
+Saved reporting periods, source meter provenance and review status.
+
+### 11 · Operational performance trends
+
+![WaterWise illustrative dashboard 11: Operational performance trends](docs/assets/dashboard/11-operational-performance-trends.svg)
+
+Response patterns, asset availability and utility service indicators.
+
+### 12 · M12 follow-up sampling oversight
+
+![WaterWise illustrative dashboard 12: M12 follow-up sampling oversight](docs/assets/dashboard/12-follow-up-sampling-oversight.svg)
+
+Independent-review backlog, rework follow-ups and oldest pending submission.
+
 
 ## Roadmap and readiness
 The existing milestone sections describe implemented workflows. Candidate future increments include secured SCADA/AMI adapters, data-quality anomaly review, offline field capture, alert delivery, observability and independent utility/security validation. They are not represented as delivered. WaterWise is not a hydraulic model, billing platform or regulatory compliance certificate.
