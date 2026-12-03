@@ -81,3 +81,20 @@ No automatic dispatch, reminders, email/SMS/push, telemetry ingestion, proof of 
 
 ## M10 boundaries
 This is an internal utility investigation workflow. It does not determine public-health safety, replace laboratory judgement, issue regulatory notifications, certify drinking water, trigger automatic customer advisories or control treatment/distribution equipment.
+
+
+## M13 acceptance criteria
+- [x] Create tenant-scoped, versioned standards for each quality parameter and sample source type
+- [x] Enforce one active standard per parameter/source type and retire versions without rewriting historical standards
+- [x] Assess recorded measurements deterministically against the effective standard version at test time
+- [x] Snapshot sample identity, collection/test times, asset, service zone, measured values, units, threshold bounds and standard version on each case
+- [x] Derive exception classification and severity on the server; never trust client-supplied severity
+- [x] Capture root-cause category, active same-utility accountable owner, due date and safe evidence pointers
+- [x] Enforce tenant-scoped standard/case APIs and active membership checks
+- [x] Require independent verification by someone other than the case creator and accountable owner
+- [x] Record explicit effective, ineffective or more-evidence-required outcomes and append actor-attributed events
+- [x] Add deterministic assessment and schema tests plus standards and investigation workspace UI
+- [ ] Complete exact-head CI, route-level tenant-isolation coverage and review
+
+## M13 boundaries
+Standards are utility-managed operational thresholds, not regulatory or medical advice. No sensor/SCADA integration, laboratory certification, public-health determination, regulatory filing, automated customer alert, or automatic declaration that water is safe.
