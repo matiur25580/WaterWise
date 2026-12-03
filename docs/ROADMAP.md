@@ -9,7 +9,8 @@
 | M5 | Water quality sampling and results | Complete |
 | M6 | Cumulative meter readings and consumption summaries | Complete |
 | M7 | Leak incident intake, triage, technician response and linked repair work orders | Implemented; CI/review pending |
-| M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Implemented; CI/review pending |
+| M8 | Meter-based water balance, NRW snapshots and operational loss intelligence | Complete |
+| M9 | Water-loss corrective action register, deadline governance and independent verification | Complete (PR #11 merged; exact-head and post-merge CI passed) |\n| M10 | Water-quality excursion investigation, containment and independent disposition | Implemented; CI/review pending |
 
 ## M7 acceptance criteria
 - [x] Tenant-scoped incident intake with asset/zone validation
@@ -29,7 +30,47 @@
 - [x] Persist source meter provenance and actor-attributed immutable snapshots
 - [x] Aggregated water-loss summary and responsive reporting workspace
 - [x] Unit/schema tests for water balance calculation and provenance
-- [ ] Database-backed tenant-isolation and route integration tests
+- [x] Database-backed tenant-isolation and route integration tests for leak incidents, meter reports and water-loss summary
 
 ## Boundaries
 No fabricated telemetry, predictive leak claims, automatic dispatch, billing execution, regulatory certification, customer-level allocation or live SCADA/AMI/IoT integration.
+
+
+## M9 acceptance criteria
+- [x] Create tenant-scoped corrective actions linked to a saved water-balance report
+- [x] Capture category, priority, due date, action owner and bounded description
+- [x] Enforce active same-utility membership for an optional assignee
+- [x] Enforce controlled open → in-progress → ready-for-verification lifecycle
+- [x] Require a documented resolution summary before independent verification
+- [x] Prevent the creator and assigned action owner from verifying their own action
+- [x] Record verification outcome, reviewer, timestamp and note
+- [x] Append actor-attributed lifecycle and verification events
+- [x] Provide paginated register and tenant-scoped overdue/due-soon/verification summaries
+- [x] Add React action register, manager workflow and database-backed tenant/isolation tests
+- [x] Complete exact-head CI and review (PR #11 exact-head run #46933746823 passed)
+
+## M9 boundaries
+No automatic dispatch, reminders, email/SMS/push, telemetry ingestion, proof of physical leakage reduction, regulatory certification or automated billing adjustments.
+
+
+## M9 validation record
+- Implementation PR: https://github.com/matiur25580/WaterWise/pull/11
+- Exact-head validation: https://github.com/matiur25580/WaterWise/actions/runs/46933746823 (passed)
+- Post-merge main validation: https://github.com/matiur25580/WaterWise/actions/runs/46933852131 (passed)
+- Merge commit: `976ed1bce7791599fdb5c095acc1e62865b35936`
+
+ 
+## M10 acceptance criteria
+- [x] Open tenant-scoped excursion cases only from same-utility samples assessed as attention or outside-reference
+- [x] Capture case number, severity, investigation summary and containment/follow-up action
+- [x] Accept only safe evidence pointers (vault://, s3://, gs://); no binary upload or file serving
+- [x] Enforce organization-unique case numbers and bounded paginated register
+- [x] Require independent reviewer attribution and reasoned resolve/rework decisions
+- [x] Prevent case creators from reviewing their own cases
+- [x] Support creator-only resubmission with a bounded 20-attempt limit
+- [x] Append actor-attributed lifecycle events and provide event history
+- [x] Add React investigation workspace, schema tests and milestone documentation
+- [ ] Complete exact-head CI and review
+
+## M10 boundaries
+This is an internal utility investigation workflow. It does not determine public-health safety, replace laboratory judgement, issue regulatory notifications, certify drinking water, trigger automatic customer advisories or control treatment/distribution equipment.
