@@ -124,3 +124,7 @@ NRW remains a coverage-dependent operational estimate. The platform does not cla
 
 ## Milestone 9 — Water-loss corrective action governance
 The water-loss workspace now supports a tenant-scoped corrective action register linked to saved NRW snapshots. Actions have categories, priorities, due dates and optional utility-member ownership. Managers track investigation through a documented resolution and independent verification. The creator and assigned owner cannot verify their own action; verification outcome, reviewer and append-only event history are retained. Overdue, due-soon and verification queues are summarized from server-side records.
+
+ 
+## Milestone 10 — Water-quality excursion investigation & disposition
+Flagged water-quality samples (attention or outside-reference) can be escalated into tenant-scoped investigation cases with severity, containment/follow-up actions and safe evidence references. Independent reviewers can resolve a case or request rework; only the original creator can resubmit. Actor-attributed lifecycle history is retained. This is internal operational governance, not public-health determination, regulatory notification or drinking-water certification.
